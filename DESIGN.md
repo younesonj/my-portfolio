@@ -140,7 +140,7 @@ code, a music player with TODO slots, and the Moroccan details.
 
 ```
 index.html            static shell; the resume is injected here at build time
-public/boot.js        picks resume or game mode before first paint (keeps the CSP free of inline scripts)
+public/boot.js        picks resume or game mode before first paint (a file, so the page has no inline scripts)
 fr/index.html         the French resume, a page with no JavaScript
 src/content.ts        ALL English text: facts about Younes, then game flavour
 src/content.fr.ts     the same facts in French

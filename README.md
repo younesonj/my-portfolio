@@ -38,48 +38,10 @@ with WebAudio, so there are no image or audio files to load.
 What ships (gzipped): about 4 kB of HTML with the whole resume in it, 4 kB of CSS, 47 kB of
 JavaScript and 26 kB of fonts. The game code is a lazy chunk; the resume never waits for it.
 
-## How this is deployed
+## Deployment
 
-The site is static, so the infrastructure is deliberately small and boring. The same
-practices I used at work, at portfolio scale:
-
-1. **Build once, in a container.** The [`Dockerfile`](Dockerfile) is multi-stage: a Node
-   stage runs `npm ci && npm run build`, and the final image is `nginx-unprivileged` with
-   only `dist/` in it. It runs as a non-root user on port 8080, with a read-only root
-   filesystem and all capabilities dropped (see [`compose.yml`](compose.yml)).
-2. **nginx config in the repo.** [`nginx/default.conf`](nginx/default.conf) serves
-   fingerprinted assets with a one-year immutable cache and `index.html` with `no-cache`,
-   so a deploy is visible immediately and never half-cached. It sets a strict
-   Content-Security-Policy (`script-src 'self'`, no inline scripts), `nosniff`, frame denial
-   and a referrer policy, and exposes `/healthz` for the container health check.
-3. **CI on every push.** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs lint,
-   type-check and build, checks that the built HTML still contains the resume without
-   JavaScript, builds the Docker image, starts it, and smoke-tests `/healthz`, `/` and
-   `/resume.txt`. On `main` it then pushes the image to GHCR, tagged with the commit SHA
-   and `latest`.
-4. **Deploy (not wired up yet).** The image is ready to run anywhere that runs containers.
-   The intended setup is a VPS with Docker Compose behind nginx and a Let's Encrypt
-   certificate, where a deploy is:
-
-   ```bash
-   docker compose pull && docker compose up -d
-   ```
-
-   and a rollback is redeploying the previous SHA tag.
-
-   > TODO(younes): fill in the real target once it exists (domain, host, and whether the
-   > image is pulled from GHCR or built on the box), then point `compose.yml`'s `image:` at
-   > `ghcr.io/<you>/<repo>:latest` and rewrite this step in the past tense.
-
-Try the production image locally:
-
-```bash
-docker compose up -d --build
-```
-
-```bash
-curl -s localhost:8080/resume.txt | head
-```
+Not deployed yet. The site is fully static: `npm run build` writes everything to `dist/`, and
+`npm run preview` serves that folder locally to check it.
 
 ## Project layout
 
@@ -94,7 +56,6 @@ src/main.ts             modes and hash routing
 src/state.ts            save file (localStorage) and achievements
 src/game/               engine: gfx, sprites, buildings, maps, cats, title, audio, input, loop
 src/ui/                 dialogue, panels, ticket, terminal, pipeline mini-game
-nginx/ Dockerfile compose.yml .github/workflows/ci.yml
 ```
 
 ## Accessibility
