@@ -1,14 +1,16 @@
 /* The campus and the interiors: geometry, props, and what happens when you poke things. */
-import { about, contact, education, npc, projects, school, skills, work, type Item, type SectionId } from '../content';
+import { about, contact, education, meta, npc, paris, projects, school, sectionOrder, skills, work, type Item, type SectionId } from '../content';
 import { hooks, type TimeMode } from '../bus';
 import { flag, save, setFlag, unlock } from '../state';
 import { ask, say, type Page } from '../ui/dialog';
 import { openBoard, openMenu } from '../ui/panels';
 import { openPipeline } from '../ui/pipeline';
 import { openTerminal } from '../ui/terminal';
+import { alternanceText } from '../render-html';
 import { musicPlaying, sfx } from './audio';
 import { drawBuilding, type BDef } from './buildings';
 import { PAL, R, TILE, hash, mk, pixelText, type G } from './gfx';
+import * as P from './paris-art';
 import * as S from './sprites';
 import { lit, world, type Ent, type GameMap, type Hot } from './world';
 
@@ -51,14 +53,18 @@ export const doorOf = (id: string): { x: number; y: number } => {
   const b = BUILDINGS.find((b) => b.id === id || b.to === id)!;
   return { x: (b.x + b.w / 2) * T, y: (b.y + b.h) * T + 12 };
 };
+/** The room a section lives in. 42 Paris is not on campus: you get there by plane. */
+export const roomOf = (id: SectionId): string => (id === 'paris' ? 'paris' : BUILDINGS.find((b) => b.id === id)!.to);
 export const SPAWN = { x: 24 * T, y: 34 * T + 6 };
+/** Where you stand after getting off the plane. */
+export const LANDING = { ville: { x: 18 * T, y: 28 * T + 8 }, campus: { x: 50 * T, y: 18 * T + 12 } };
 const FOUNTAIN = { x: 22, y: 17, w: 4, h: 3 };
 
-const SAND = 0, PATH = 1, ZEL = 2, PLAT = 3, RAIL = 4, WALL = 5, PATIO = 6, COURT = 7;
+const SAND = 0, PATH = 1, ZEL = 2, PLAT = 3, RAIL = 4, WALL = 5, PATIO = 6, COURT = 7, TAR = 8, COBBLE = 9, GRASS = 10, WATER = 11, HEDGE = 12;
 
 function drawGround(g: G, gr: Uint8Array, W: number, H: number): void {
   const at = (x: number, y: number) => (x < 0 || y < 0 || x >= W || y >= H ? WALL : gr[y * W + x]);
-  const paved = (k: number) => k === PATH || k === ZEL || k === PLAT || k === PATIO || k === COURT;
+  const paved = (k: number) => k === PATH || k === ZEL || k === PLAT || k === PATIO || k === COURT || k === TAR;
   for (let y = 0; y < H; y++)
     for (let x = 0; x < W; x++) {
       const X = x * T, Y = y * T, k = at(x, y), r = hash(x, y);
@@ -76,6 +82,36 @@ function drawGround(g: G, gr: Uint8Array, W: number, H: number): void {
         } else if (r % 11 === 0) {
           R(g, '#c9a877', X + 4 + ((r >> 4) % 8), Y + 6 + ((r >> 8) % 6), 3, 2);
           R(g, '#f0d6a6', X + 4 + ((r >> 4) % 8), Y + 6 + ((r >> 8) % 6), 2, 1);
+        }
+      }
+      if (k === TAR) {
+        R(g, '#6b7080', X, Y, T, T);
+        for (let i = 0; i < 4; i++) {
+          const h = hash(x * 7 + i, y * 5 + i);
+          R(g, i % 2 ? '#7b8192' : '#5c6172', X + (h % 15), Y + ((h >> 5) % 15), 2, 1);
+        }
+      } else if (k === COBBLE) {
+        R(g, '#c9c6bf', X, Y, T, T);
+        for (let j = 0; j < 4; j++) {
+          R(g, '#b1ada5', X, Y + j * 4 + 3, T, 1);
+          for (let i = 0; i < 3; i++) R(g, '#b1ada5', X + ((i * 6 + (j % 2) * 3) % 16), Y + j * 4, 1, 3);
+        }
+        if (r % 3 === 0) R(g, '#d8d5ce', X + 2 + (r % 9), Y + ((r >> 5) % 4) * 4, 3, 2);
+      } else if (k === GRASS) {
+        R(g, '#7fae62', X, Y, T, T);
+        for (let i = 0; i < 6; i++) {
+          const h = hash(x * 9 + i, y * 7 + i);
+          R(g, i % 2 ? '#6d9c52' : '#95c276', X + (h % 15), Y + ((h >> 5) % 14), 1, 2);
+        }
+      } else if (k === WATER) {
+        R(g, '#4a86a8', X, Y, T, T);
+        if (at(x, y - 1) !== WATER) { R(g, '#a39d92', X, Y, T, 6); R(g, '#8a847a', X, Y + 5, T, 1); R(g, '#3a6c8a', X, Y + 6, T, 2); }
+        if (r % 2) R(g, '#6fa6c4', X + (r % 10), Y + 9 + ((r >> 4) % 6), 5, 1);
+      } else if (k === HEDGE) {
+        R(g, PAL.leafD, X, Y, T, T);
+        for (let i = 0; i < 9; i++) {
+          const h = hash(x * 5 + i, y * 3 + i);
+          R(g, i % 2 ? PAL.leaf : '#245a2d', X + (h % 14), Y + ((h >> 5) % 14), 2, 2);
         }
       }
       if (k === PATH) {
@@ -227,7 +263,7 @@ function philosophers(m: GameMap, cx: number, cy: number): void {
 }
 
 function buildCampus(): GameMap {
-  const W = 48, H = 40;
+  const W = 64, H = 40;
   const m = newMap('campus', 'Benguerir', W, H, true, PAL.sand);
   const g = m.base.getContext('2d')!;
   const gr = new Uint8Array(W * H);
@@ -238,7 +274,8 @@ function buildCampus(): GameMap {
   fill(1, 36, W - 2, 2, RAIL);
   fill(8, 33, 32, 3, PLAT);
   fill(23, 23, 2, 10, PATH);
-  fill(5, 18, 12, 2, PATH); fill(31, 18, 12, 2, PATH);
+  fill(5, 18, 12, 2, PATH); fill(31, 18, 18, 2, PATH);
+  fill(49, 11, 13, 17, TAR);
   fill(23, 9, 2, 6, PATH);
   fill(7, 10, 2, 8, PATH);
   fill(39, 10, 2, 8, PATH);
@@ -250,6 +287,8 @@ function buildCampus(): GameMap {
   fill(FOUNTAIN.x - 1, FOUNTAIN.y - 1, FOUNTAIN.w + 2, FOUNTAIN.h + 2, ZEL);
   drawGround(g, gr, W, H);
   drawPipe(g);
+  for (let i = 0; i < 6; i++) R(g, '#f4f0e0', (50 + i * 2) * T, 24 * T, T, 3);
+  R(g, '#f4f0e0', 49 * T + 4, 21 * T, 13 * T - 8, 1);
 
   for (let i = 0; i < W * H; i++) if (gr[i] === WALL || gr[i] === RAIL) m.solid[i] = 1;
   solidRect(m, 1, 35, W - 2, 1);
@@ -306,7 +345,7 @@ function buildCampus(): GameMap {
     },
   });
 
-  // ---- the R2 well ----
+  // ---- the backup well ----
   prop(43, 13, (g2, t, px, py) => S.well(g2, px, py, world.reduce ? 0 : t));
   solidRect(m, 42, 13, 3, 1);
   m.hots.push({ x: 42 * T, y: 12 * T, w: 3 * T, h: 2 * T, label: npc.signs.wellName, act: () => say(npc.signs.wellName, [...npc.signs.well, card('Brandscan · production', work.ops[2])], () => unlock('well')) });
@@ -318,10 +357,22 @@ function buildCampus(): GameMap {
   // ---- a stork, nesting on the tallest roof ----
   m.props.push({ y: 3 * T, draw: (g2, t) => S.stork(g2, 27 * T + 6, 3 * T + 4, world.reduce ? 0 : t) });
 
+  // ---- the airstrip: the plane to Paris ----
+  m.props.push({ y: 16 * T, draw: (g2) => { R(g2, 'rgba(20,20,30,.3)', 51 * T, 16 * T - 3, 118, 5); P.plane(g2, 51 * T + 2, 16 * T, lit()); } });
+  solidRect(m, 51, 15, 8, 1);
+  m.hots.push({ x: 51 * T, y: 14 * T, w: 7 * T, h: 2 * T + 6, label: 'PLANE TO PARIS', act: () => ask('PLANE', npc.signs.plane, () => world.fly('ville'), 'Fly to Paris', 'Stay here') });
+  m.ents.push(person(S.CHARS.pilot, 59.5 * T, 17 * T + 8, 'left', npc.pilot.name, chatter(npc.pilot.name, npc.pilot.lines)));
+  prop(60, 13, (g2, t, px, py) => P.windsock(g2, px, py, world.reduce ? 0 : t));
+  prop(46, 17, (g2, _t, px, py) => S.signpost(g2, px, py, 'TO PARIS'));
+  for (const [x, y] of [[48, 17], [50, 21], [60, 21]]) {
+    prop(x, y, (g2, _t, px, py) => S.lamp(g2, px, py, lit()));
+    m.lights.push({ x: x * T + 8, y: y * T - 8, r: 46 });
+  }
+
   // ---- station ----
   const trainX = 10 * T, trainY = 35 * T + 2;
   m.props.push({ y: trainY + 34, draw: (g2) => S.trainTop(g2, trainX, trainY, 384, lit()) });
-  m.hots.push({ x: trainX, y: 34 * T + 8, w: 384, h: 22, label: 'TRAIN TO CASABLANCA', act: () => say('TRAIN', npc.signs.train) });
+  m.hots.push({ x: trainX, y: 34 * T + 8, w: 384, h: 22, label: 'TRAIN', act: () => say('TRAIN', npc.signs.train) });
   prop(13, 32, (g2, _t, px, py) => S.signpost(g2, px, py, 'BENGUERIR'));
   prop(30, 32, (g2, t, px, py) => S.board(g2, px, py, world.reduce ? 0 : t));
   solidRect(m, 29, 32, 3, 1);
@@ -330,13 +381,100 @@ function buildCampus(): GameMap {
   let met = false;
   m.ents.push(
     person(S.CHARS.master, 27 * T, 34 * T, 'down', sm.name, () => {
-      if (save.visited.length >= 6) say(sm.name, sm.done);
+      if (save.visited.length >= sectionOrder.length) say(sm.name, sm.done);
       else if (!met) say(sm.name, sm.first);
       else say(sm.name, sm.again);
       met = true;
     }),
   );
   return m;
+}
+
+/* ================================= PARIS ================================= */
+
+const VILLE: BDef[] = [
+  { id: 'ecole', style: 'ecole42', x: 12, y: 4, w: 12, h: 7, sign: '42' },
+  { id: 'immeuble', style: 'haussmann', x: 2, y: 4, w: 8, h: 7, sign: '' },
+  { id: 'boulangerie', style: 'haussmann', x: 2, y: 19, w: 10, h: 6, sign: 'BOULANGERIE' },
+  { id: 'immeuble2', style: 'haussmann', x: 24, y: 19, w: 10, h: 6, sign: '' },
+];
+
+function buildVille(): GameMap {
+  const W = 36, H = 34;
+  const m = newMap('ville', 'Paris', W, H, true, '#2c3a30');
+  const g = m.base.getContext('2d')!;
+  const gr = new Uint8Array(W * H).fill(COBBLE);
+  const fill = (x: number, y: number, w: number, h: number, v: number) => {
+    for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) gr[j * W + i] = v;
+  };
+  fill(25, 2, 10, 11, GRASS);
+  fill(1, 14, W - 2, 3, WATER);
+  fill(16, 13, 4, 5, PATH);
+  fill(17, 11, 2, 2, PATH);
+  fill(17, 18, 2, 9, PATH);
+  fill(5, 27, 26, 6, TAR);
+  fill(0, 0, W, 2, HEDGE); fill(0, 0, 1, H, HEDGE); fill(W - 1, 0, 1, H, HEDGE); fill(0, H - 1, W, 1, HEDGE);
+  drawGround(g, gr, W, H);
+  // bridge parapets, runway line
+  for (const x of [16 * T, 20 * T - 4]) { R(g, '#a39d92', x, 14 * T - 4, 4, 3 * T + 8); R(g, '#d8d2c4', x, 14 * T - 4, 2, 3 * T + 8); }
+  for (let i = 0; i < 12; i++) R(g, '#f4f0e0', (6 + i * 2) * T, 32 * T, T, 2);
+  for (let i = 0; i < W * H; i++) if (gr[i] === HEDGE || gr[i] === WATER) m.solid[i] = 1;
+
+  VILLE.forEach((b) => { m.wins.push(...drawBuilding(g, b)); solidRect(m, b.x, b.y, b.w, b.h); });
+  m.hots.push({ x: 18 * T - 8, y: 11 * T, w: 16, h: 9, dir: 'up', auto: () => world.goto('paris', 6.5 * T, 8 * T + 10, 'up') });
+  m.lights.push({ x: 18 * T, y: 11 * T - 4, r: 26 });
+
+  const prop = (x: number, y: number, draw: (g: G, t: number, px: number, py: number) => void) => {
+    const px = x * T + 8, py = y * T + 14;
+    m.props.push({ y: py, draw: (g2, t) => draw(g2, world.reduce ? 0 : t, px, py) });
+    m.solid[y * W + x] = 1;
+  };
+  const hot = (x: number, y: number, w: number, h: number, label: string, act: () => void) => m.hots.push({ x: x * T, y: y * T, w: w * T, h: h * T, label, act });
+
+  // ripples on the Seine
+  m.under = (g2, t) => {
+    for (let i = 0; i < 26; i++) {
+      const x = 16 + ((hash(i, 3) + (world.reduce ? 0 : Math.floor(t * (5 + (i % 4))))) % (34 * T - 8)), y = 14 * T + 10 + (hash(i, 8) % 36);
+      if (x < 15.6 * T || x > 20 * T) R(g2, 'rgba(190,225,240,.55)', x, y, 6, 1);
+    }
+  };
+
+  const sway = (x: number) => (world.reduce ? 0 : Math.sin(world.t + x) * (world.weather === 'wind' ? 1.4 : 0.5));
+  ([[2, 12], [6, 12], [10, 12], [25, 12], [33, 12], [3, 18], [9, 18], [25, 18], [32, 18], [13, 23], [22, 23], [2, 26], [33, 26]] as [number, number][]).forEach(([x, y]) => prop(x, y, (g2, _t, px, py) => P.tree(g2, px, py, sway(x))));
+  ([[13, 12], [22, 12], [13, 18], [22, 18]] as [number, number][]).forEach(([x, y]) => prop(x, y, (g2, _t, px, py) => S.benchOut(g2, px, py)));
+  ([[15, 12], [20, 12], [15, 18], [20, 18], [16, 22], [19, 22], [16, 26], [19, 26]] as [number, number][]).forEach(([x, y]) => {
+    prop(x, y, (g2, _t, px, py) => S.lamp(g2, px, py, lit()));
+    m.lights.push({ x: x * T + 8, y: y * T - 8, r: 46 });
+  });
+
+  const st = npc.ville;
+  ([5, 6, 27, 28] as const).forEach((x) => prop(x, 17, (g2, _t, px, py) => P.books(g2, px, py)));
+  hot(5, 17, 2, 1, 'BOOKS', () => say('BOOKSELLER', st.books));
+  hot(27, 17, 2, 1, 'BOOKS', () => say('BOOKSELLER', st.books));
+  m.props.push({ y: 12 * T, draw: (g2, t) => P.tower(g2, 29.5 * T, 12 * T, lit(), world.reduce ? 0 : t) });
+  solidRect(m, 27, 10, 5, 2);
+  hot(27, 10, 5, 2, 'EIFFEL TOWER', () => say('EIFFEL TOWER', st.tower));
+  m.lights.push({ x: 29.5 * T, y: 9 * T, r: 60 });
+  prop(21, 20, (g2, _t, px, py) => P.column(g2, px, py));
+  hot(21, 20, 1, 1, 'POSTER', notice);
+  prop(14, 20, (g2, _t, px, py) => P.metro(g2, px, py));
+  hot(14, 20, 1, 1, 'METRO', () => say('METRO', st.metro));
+  m.ents.push(person(S.CHARS.baker, 7 * T, 25 * T + 13, 'down', st.baker.name, chatter(st.baker.name, st.baker.lines)));
+
+  const coo = chatter(st.pigeon.name, st.pigeon.lines);
+  ([[17, 20.4, false], [19.6, 24.6, true], [12, 13.6, false]] as [number, number, boolean][]).forEach(([x, y, left]) =>
+    m.ents.push({ x: x * T, y: y * T, solid: 4, label: st.pigeon.name, act: coo, draw: (g2, t) => P.pigeon(g2, x * T, y * T, world.reduce ? 1 : t, left) }));
+
+  // the plane home
+  m.props.push({ y: 31 * T, draw: (g2) => { R(g2, 'rgba(20,20,30,.3)', 21 * T, 31 * T - 3, 118, 5); P.plane(g2, 21 * T + 2, 31 * T, lit()); } });
+  solidRect(m, 21, 30, 8, 1);
+  hot(21, 29, 7, 2.4, 'PLANE TO BENGUERIR', () => ask('PLANE', npc.signs.planeHome, () => world.fly('campus'), 'Fly back', 'Stay in Paris'));
+  return m;
+}
+
+/** The same notice hangs in the street and at 42. */
+function notice(): void {
+  say('NOTICE', [{ title: meta.focus, text: alternanceText(), link: contact.email ? { label: contact.email, href: 'mailto:' + contact.email } : undefined }]);
 }
 
 /* =============================== INTERIORS =============================== */
@@ -444,7 +582,7 @@ function buildHome(): GameMap {
   put(m, { x: 0.75, y: 0.3, w: 1.2, h: 1.5, wall: true, draw: (g2, _t, px, py) => S.windowIn(g2, px, py, lit() ? '#1a2360' : world.night > 0.15 ? '#f29b6a' : '#9fd3f0') });
   put(m, { x: 2.6, y: 0.4, w: 1.7, h: 1.2, wall: true, label: 'THE JOURNEY', draw: (g2, _t, px, py) => S.wallFrame(g2, px, py, 'map'),
     act: () => say(education.title.toUpperCase(), education.steps.map((s) => ({ title: s.name, text: s.text }))) });
-  put(m, { x: 5.3, y: 0.4, w: 1.4, h: 1.2, wall: true, label: 'CASABLANCA', draw: (g2, _t, px, py) => S.wallFrame(g2, px, py, 'casa'),
+  put(m, { x: 5.3, y: 0.4, w: 1.4, h: 1.2, wall: true, label: 'ABOUT ME', draw: (g2, _t, px, py) => S.wallFrame(g2, px, py, 'casa'),
     act: () => say(about.title.toUpperCase(), [...about.paragraphs, about.facts.join(' · ')]) });
   put(m, { x: 8, y: 0.1, w: 2, h: 1.9, wall: true, label: 'LANGUAGES', draw: (g2, _t, px, py) => S.bookshelf(g2, px, py),
     act: () => say('BOOKSHELF', [{ title: 'Languages', text: about.languages.join(' · ') }]) });
@@ -462,7 +600,7 @@ function buildHome(): GameMap {
       sfx('item');
       say('LAPTOP', npc.signs.key, () => { setFlag('key'); unlock('key'); hooks.irc('* visitor picked up id_ed25519'); });
     } });
-  m.ents.push(person(S.CHARS.younes, 11.6 * T, 5 * T + 14, 'up', 'YOUNES', () => say('YOUNES', [...about.paragraphs, 'Languages: ' + about.languages.join(', ') + '.'])));
+  m.ents.push(person(S.CHARS.younes, 11.6 * T, 5 * T + 14, 'up', 'YOUNES', () => say('YOUNES', [...about.paragraphs, 'Languages: ' + about.languages.join(' · ') + '.'])));
   return m;
 }
 
@@ -480,6 +618,24 @@ function buildSchool(): GameMap {
   return m;
 }
 
+/** Inside 42 Paris. The door leads back to the street. */
+function buildParis(): GameMap {
+  const m = room('paris', paris.place, 'paris', { wall: '#e9ecf2', wallD: '#b9bfcc', trim: PAL.ink, floor: floors.carpet, mat: PAL.maj }, () => ({ map: 'ville', x: 18 * T, y: 11 * T + 12 }));
+  put(m, { x: 0.8, y: 0.3, w: 1.2, h: 1.5, wall: true, draw: (g2, _t, px, py) => S.windowIn(g2, px, py, lit() ? '#1a2360' : '#b9c6d6') });
+  put(m, { x: 4.5, y: 0.3, w: 4, h: 1.5, wall: true, label: 'WHITEBOARD', draw: (g2, _t, px, py) => S.whiteboard(g2, px, py, '42'),
+    act: () => say('42 PARIS', [{ kicker: paris.subtitle, title: paris.title, text: paris.intro }]) });
+  put(m, { x: 9.8, y: 0.5, w: 1.7, h: 1, wall: true, label: 'NOTICE', draw: (g2, _t, px, py) => S.wallFrame(g2, px, py, 'plaque'),
+    act: notice });
+  paris.projects.forEach((p, i) => {
+    put(m, { x: 2 + i * 4, y: 4, w: 2, h: 1, label: p.name.toUpperCase(), draw: (g2, t, px, py) => S.imacDesk(g2, px, py, world.reduce ? 0 : t, 210), act: () => say('42 PARIS · PROJECT', [card('42 Paris project', p)]) });
+  });
+  ([[9, 4], [2, 7], [9, 7]] as [number, number][]).forEach(([x, y], i) => put(m, { x, y, w: 2, h: 1, draw: (g2, t, px, py) => S.imacDesk(g2, px, py, world.reduce ? 0 : t, 40 + i * 90) }));
+  put(m, { x: 12, y: 2, w: 1, h: 1, draw: (g2, _t, px, py) => S.plant(g2, px, py) });
+  m.ents.push(person(S.CHARS.younes, 5 * T, 5 * T + 4, 'left', 'YOUNES', () => say('YOUNES', about.paragraphs)));
+  m.ents.push(person(S.CHARS.student, 8 * T, 5 * T + 8, 'down', npc.parisStudent.name, chatter(npc.parisStudent.name, npc.parisStudent.lines)));
+  return m;
+}
+
 function buildWork(): GameMap {
   const m = room('work', work.place, 'work', { wall: PAL.terra, wallD: PAL.terraD, trim: PAL.cream, floor: floors.wood, mat: PAL.terraD }, () => ({ map: 'campus', ...doorOf('work') }));
   put(m, { x: 0.8, y: 0.5, w: 1.7, h: 1, wall: true, label: 'MY ROLE', draw: (g2, _t, px, py) => S.wallFrame(g2, px, py, 'plaque'),
@@ -487,7 +643,7 @@ function buildWork(): GameMap {
   put(m, { x: 5.5, y: 0.4, w: 1.2, h: 1.2, wall: true, draw: (g2, _t, px, py) => S.wallFrame(g2, px, py, 'ring') });
   put(m, { x: 0, y: 2, w: 1, h: 1, draw: (g2, _t, px, py) => S.plant(g2, px, py) });
   put(m, { x: 12, y: 2, w: 1, h: 1, draw: (g2, _t, px, py) => S.waterCooler(g2, px, py - 8) });
-  const spots: [number, number][] = [[1, 4], [4, 4], [1, 7], [4, 7], [8, 6]];
+  const spots: [number, number][] = [[1, 4], [4, 4], [1, 7], [4, 7], [8, 4], [8, 7]];
   work.built.forEach((b, i) => {
     const [x, y] = spots[i];
     put(m, { x, y, w: 2, h: 1, label: b.name.toUpperCase(), draw: (g2, t, px, py) => S.imacDesk(g2, px, py, world.reduce ? 0 : t, 20 + i * 70), act: () => say('BRANDSCAN · ' + work.builtTitle.toUpperCase(), [card(work.builtTitle, b)]) });
@@ -603,5 +759,5 @@ function buildPost(): GameMap {
 }
 
 export function buildMaps(): void {
-  [buildCampus(), buildHome(), buildSchool(), buildWork(), buildServer(), buildLab(), buildHanout(), buildPost()].forEach((m) => (world.maps[m.id] = m));
+  [buildCampus(), buildVille(), buildHome(), buildSchool(), buildParis(), buildWork(), buildServer(), buildLab(), buildHanout(), buildPost()].forEach((m) => (world.maps[m.id] = m));
 }

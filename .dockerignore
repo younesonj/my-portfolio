@@ -3,6 +3,5 @@ dist
 .git
 .github
 .claude
-prototype
 *.md
 .DS_Store

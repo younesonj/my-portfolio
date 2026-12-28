@@ -1,14 +1,14 @@
-/* Title scene: the train from Casablanca crossing the plain, side view. */
+/* Title scene: the train from Casablanca to Benguerir crossing the plain, side view. */
 import { PAL, R, hash, pixelText, type G } from './gfx';
 import { world } from './world';
 
 let scroll = 0;
 type RGB = [number, number, number];
 const hex = (h: string): RGB => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
-const mix = (a: RGB, b: RGB, t: number): RGB => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
-const css = (c: RGB): string => `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})`;
+export const mix = (a: RGB, b: RGB, t: number): RGB => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+export const css = (c: RGB): string => `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})`;
 /** day → dusk → night blend, driven by world.night. */
-function tone(day: string, dusk: string, night: string): RGB {
+export function tone(day: string, dusk: string, night: string): RGB {
   const n = world.night;
   return n < 0.35 ? mix(hex(day), hex(dusk), n / 0.35) : mix(hex(dusk), hex(night), (n - 0.35) / 0.65);
 }

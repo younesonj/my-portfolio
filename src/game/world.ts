@@ -61,6 +61,8 @@ export const world = {
   touch: false,
   /** Set by the game loop. */
   goto: (_map: string, _x: number, _y: number, _dir?: Dir) => {},
+  /** Set by the game loop: plays the flight, then lands on that map. */
+  fly: (_to: 'ville' | 'campus') => {},
   shake: 0,
 };
 

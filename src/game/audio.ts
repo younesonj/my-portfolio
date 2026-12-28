@@ -94,6 +94,7 @@ export function sfx(name: string): void {
     case 'purr': for (let i = 0; i < 10; i++) noise(0.04, 0.06, 140, 4, t + i * 0.05); break;
     case 'meow': tone(700, 0.25, 'triangle', 0.1, 420); break;
     case 'whistle': tone(880, 0.5, 'square', 0.05, 860); tone(1100, 0.5, 'square', 0.04, 1080); break;
+    case 'jet': noise(2.6, 0.12, 480, 0.5); tone(90, 2.2, 'sawtooth', 0.025, 190); break;
     case 'chug': noise(0.08, 0.07, 220, 1); break;
     case 'glitch': for (let i = 0; i < 10; i++) tone(80 + Math.random() * 900, 0.05, 'square', 0.06, undefined, t + i * 0.05); break;
     case 'restore': [262, 330, 392, 523, 659, 784].forEach((f, i) => tone(f, 0.16, 'triangle', 0.1, undefined, t + i * 0.11)); break;

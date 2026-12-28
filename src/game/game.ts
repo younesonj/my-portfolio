@@ -9,7 +9,8 @@ import { sfx } from './audio';
 import { initCats, killCat, listCats, scaleCats } from './cats';
 import { PAL, R, TILE, clamp, hash, label, mk, pixelText, type Cv, type G } from './gfx';
 import { axis, initInput, releaseAll } from './input';
-import { BUILDINGS, SPAWN, buildMaps } from './maps';
+import { FLIGHT_SECONDS, drawFlight } from './flight';
+import { LANDING, SPAWN, buildMaps, roomOf } from './maps';
 import { CHARS, drawChar, makeChar, type CharSprites, type Dir } from './sprites';
 import { drawTitle, updateTitle } from './title';
 import { lit, world, type Ent, type Hot } from './world';
@@ -17,8 +18,9 @@ import { lit, world, type Ent, type Hot } from './world';
 let cv: HTMLCanvasElement, g: G;
 let vw = 320, vh = 180;
 let lightCv: Cv, lg: G;
-let mode: 'title' | 'arriving' | 'play' = 'title';
+let mode: 'title' | 'arriving' | 'play' | 'flying' = 'title';
 let titleK = 0;
+let flight = { k: 0, to: 'ville' as 'ville' | 'campus' };
 let cam = { x: 0, y: 0 };
 let fade = { a: 0, dir: 0, then: undefined as (() => void) | undefined };
 let banner = { text: '', t: 9 };
@@ -32,9 +34,11 @@ export const callbacks = { section: (_id: SectionId | null) => {}, started: () =
 
 /* ------------------------------- the clock ------------------------------- */
 
-function casaHour(): number {
+/** Benguerir and Paris each keep their own time. */
+const zone = (): string => (world.map && /^(ville|paris)$/.test(world.map.id) ? 'Europe/Paris' : 'Africa/Casablanca');
+function localHour(): number {
   try {
-    const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Casablanca', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date());
+    const p = new Intl.DateTimeFormat('en-GB', { timeZone: zone(), hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date());
     const n = (t: string) => Number(p.find((x) => x.type === t)?.value || 0);
     return (n('hour') % 24) + n('minute') / 60;
   } catch {
@@ -57,7 +61,7 @@ const clockText = (): string => {
   return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
 };
 function tickClock(dt: number): void {
-  const want = world.timeMode === 'auto' ? casaHour() : FIXED[world.timeMode];
+  const want = world.timeMode === 'auto' ? localHour() : FIXED[world.timeMode];
   if (targetHour === null) world.hour = want;
   else {
     const diff = (want - world.hour + 24) % 24;
@@ -84,7 +88,7 @@ function enter(id: string, x: number, y: number, dir: Dir = 'down'): void {
     visit(m.section);
     if (first) irc(`* ticket punched: ${sectionNames[m.section].place} (${save.visited.length}/${sectionOrder.length})`);
     callbacks.section(m.section);
-  } else if (from?.section && id === 'campus') callbacks.section(null);
+  } else if (from?.section && m.outdoor) callbacks.section(null);
   initParticles();
 }
 
@@ -94,6 +98,21 @@ function goto(id: string, x: number, y: number, dir: Dir = 'down'): void {
   releaseAll();
   if (world.reduce) return enter(id, x, y, dir);
   fade = { a: 0, dir: 1, then: () => enter(id, x, y, dir) };
+}
+
+/** Boards the plane. With reduced motion there is no flight scene, only the landing. */
+function fly(to: 'ville' | 'campus'): void {
+  if (fade.dir) return;
+  releaseAll();
+  sfx('jet');
+  if (world.reduce) return land(to);
+  fade = { a: 0, dir: 1, then: () => { flight = { k: 0, to }; mode = 'flying'; setWhere('In flight'); } };
+}
+function land(to: 'ville' | 'campus'): void {
+  mode = 'play';
+  enter(to, LANDING[to].x, LANDING[to].y, to === 'ville' ? 'up' : 'left');
+  irc(to === 'ville' ? '* visitor has landed in Paris' : '* visitor is back in Benguerir');
+  if (to === 'ville') unlock('flight');
 }
 
 /* -------------------------------- movement -------------------------------- */
@@ -140,7 +159,10 @@ const busy = (): boolean => dialogOpen() || modalOpen() || fade.dir !== 0 || !!d
 function update(dt: number): void {
   world.t += dt;
   tickClock(dt);
-  if (mode !== 'play') {
+  if (mode === 'flying') {
+    flight.k = Math.min(1, flight.k + dt / FLIGHT_SECONDS);
+    if (flight.k >= 1 && !fade.dir) fade = { a: 0, dir: 1, then: () => land(flight.to) };
+  } else if (mode !== 'play') {
     if (mode === 'arriving') {
       titleK = Math.min(1, titleK + dt / 2.8);
       if (titleK >= 1 && !fade.dir) fade = { a: 0, dir: 1, then: () => { beginPlay(); afterArrival(); } };
@@ -343,7 +365,8 @@ function drawLight(m: typeof world.map): void {
 }
 
 function draw(): void {
-  if (mode !== 'play') {
+  if (mode === 'flying') drawFlight(g, vw, vh, world.t, flight.k, flight.to === 'campus');
+  else if (mode !== 'play') {
     drawTitle(g, vw, vh, world.t, titleK);
   } else {
     const m = world.map, p = world.player, t = world.t;
@@ -419,6 +442,7 @@ function beginPlay(): void {
 }
 
 function action(): void {
+  if (mode === 'flying') { flight.k = 1; return; }
   if (mode !== 'play' || modalOpen() || drill) return;
   if (dialogOpen()) return advance();
   if (target && !fade.dir) target.act();
@@ -439,6 +463,7 @@ export async function initGame(): Promise<void> {
   initCats();
   sprPlayer = makeChar(flag('fez') ? CHARS.visitorFez : CHARS.visitor);
   world.goto = goto;
+  world.fly = fly;
   world.map = world.maps.campus;
   Object.assign(world.player, { x: SPAWN.x, y: SPAWN.y, dir: 'up' });
   tickClock(0);
@@ -457,10 +482,10 @@ export async function initGame(): Promise<void> {
     sfx,
   });
   travel.go = (id) => {
-    const b = BUILDINGS.find((x) => x.id === id)!;
+    const to = roomOf(id);
     if (mode !== 'play') startAt(id);
-    else if (world.map.id === b.to) openSection(id);
-    else goto(b.to, 6.5 * TILE, 8 * TILE + 10, 'up');
+    else if (world.map.id === to) openSection(id);
+    else goto(to, 6.5 * TILE, 8 * TILE + 10, 'up');
   };
   on('visit', () => {
     if (save.visited.length === sectionOrder.length) irc('<Segfault> full ticket. not bad, human.');
@@ -481,7 +506,7 @@ export async function initGame(): Promise<void> {
     },
     blocked: () => paused || modalOpen(),
   });
-  cv.addEventListener('pointerdown', () => { if (dialogOpen()) advance(); });
+  cv.addEventListener('pointerdown', () => { if (mode === 'flying') action(); else if (dialogOpen()) advance(); });
 
   if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__campus = { world, hooks, enter, step: (dt: number) => { update(dt); draw(); } };
 
@@ -522,11 +547,11 @@ function afterArrival(): void {
 
 /** Deep link: skip the train and start inside a building with its panel open. */
 export function startAt(id: SectionId): void {
-  const b = BUILDINGS.find((x) => x.id === id)!;
   titleK = 1;
+  fade = { a: 0, dir: 0, then: undefined };
   beginPlay();
-  enter(b.to, 6.5 * TILE, 8 * TILE + 10, 'up');
+  enter(roomOf(id), 6.5 * TILE, 8 * TILE + 10, 'up');
   openSection(id);
 }
 
-export const inGame = (): boolean => mode === 'play';
+export const inGame = (): boolean => mode === 'play' || mode === 'flying';

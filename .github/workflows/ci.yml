@@ -28,6 +28,8 @@ jobs:
         run: |
           grep -q 'id="resume-work"' dist/index.html
           test -s dist/resume.txt
+          grep -q 'id="resume-work"' dist/fr/index.html
+          test -s dist/resume.fr.txt
       - uses: actions/upload-artifact@v4
         with:
           name: dist
@@ -74,6 +76,8 @@ jobs:
           for i in $(seq 1 20); do curl -fsS http://localhost:8080/healthz && break || sleep 1; done
           curl -fsS http://localhost:8080/ | grep -q 'id="resume-work"'
           curl -fsS http://localhost:8080/resume.txt | grep -qi 'brandscan'
+          curl -fsS http://localhost:8080/fr/ | grep -q 'lang="fr"'
+          curl -fsS http://localhost:8080/resume.fr.txt | grep -qi 'alternance'
           docker rm -f campus
       - name: Push to GHCR
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'

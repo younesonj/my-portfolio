@@ -77,6 +77,8 @@ export const CHARS = {
   master: { skin: '#b97a4e', hair: '#3b3b3b', shirt: '#2f4a7a', shirtD: '#22365a', pants: '#22365a', shoes: '#1d140f', hat: 'cap', hatColor: '#c8372f' },
   guard: { skin: '#c98b5e', hair: '#1d140f', shirt: '#4a4f5c', shirtD: '#343843', pants: '#2a2d36', shoes: '#111', hat: 'cap', hatColor: '#e0603a' },
   student: { skin: '#e0b48a', hair: '#1d140f', shirt: '#2b2b2b', shirtD: '#1a1a1a', pants: '#5b6b8c', shoes: '#eee', hat: 'hood' },
+  pilot: { skin: '#b97a4e', hair: '#1d140f', shirt: '#f4f5fa', shirtD: '#cfd4de', pants: '#22365a', shoes: '#1d140f', hat: 'cap', hatColor: '#22365a' },
+  baker: { skin: '#e0b48a', hair: '#8d5a33', shirt: '#fbf0d6', shirtD: '#d9cdb2', pants: '#5b6b8c', shoes: '#1d140f', hat: 'taqiyah', hatColor: '#fff8ea' },
   shop: { skin: '#b97a4e', hair: '#777', shirt: '#e9e1cf', shirtD: '#cfc5ad', pants: '#e9e1cf', shoes: '#e0a03a', hat: 'taqiyah', hatColor: '#fff8ea', robe: true },
   postman: { skin: '#d9a273', hair: '#3a2416', shirt: '#f2c230', shirtD: '#d4a51c', pants: '#2d5fa8', shoes: '#1d140f', hat: 'cap', hatColor: '#2d5fa8' },
   philo: [
@@ -582,10 +584,10 @@ export function windowIn(g: G, x: number, y: number, sky: string): void {
   R(g, PAL.majD, x + 2, y + 12, 14, 1);
 }
 
-export function whiteboard(g: G, x: number, y: number): void {
+export function whiteboard(g: G, x: number, y: number, text = '1337'): void {
   R(g, '#9a9daa', x, y, 64, 22);
   R(g, '#f6f7fb', x + 1, y + 1, 62, 19);
-  const t = pixelText('1337', '#1b1530');
+  const t = pixelText(text, '#1b1530');
   g.drawImage(t, x + 4, y + 2);
   R(g, '#c8372f', x + 4, y + 12, 16, 1);
   R(g, '#2d5fa8', x + 26, y + 5, 10, 6);

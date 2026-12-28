@@ -1,13 +1,14 @@
 /* ==========================================================================
-   content.ts — EVERY word on the site lives in this one file.
+   content.ts — the English text of the whole site lives in this one file.
 
-   Part 1: facts about you (resume + buildings). Edit freely.
+   Part 1: facts about you (resume + buildings). Edit freely, then mirror the
+           change in content.fr.ts, which holds the French resume.
    Part 2: game flavour (NPC lines, achievements, the pipeline game, music).
 
    Search for "TODO(younes)" to find the blanks only you can fill.
    ========================================================================== */
 
-export type SectionId = 'about' | 'school' | 'work' | 'projects' | 'skills' | 'contact';
+export type SectionId = 'about' | 'paris' | 'school' | 'work' | 'projects' | 'skills' | 'contact';
 
 export interface Item {
   id: string;
@@ -19,12 +20,20 @@ export interface Item {
 
 /* ------------------------------ PART 1: FACTS ------------------------------ */
 
+/** TODO(younes): fill these in once decided. Each line stays hidden everywhere until it has a value.
+    Example: start: { en: 'September 2027', fr: 'septembre 2027' }. */
+export const alternance = {
+  start: { en: '', fr: '' },
+  duration: { en: '', fr: '' },
+  rhythm: { en: '', fr: '' },
+};
+
 export const meta = {
   name: 'Younes Ounajjar',
-  role: 'Software Engineer',
-  headline: 'Software engineer in Casablanca. I build platforms, then run them in production.',
-  focus: 'Looking for DevOps, cloud and infrastructure roles.',
-  location: 'Casablanca, Morocco',
+  role: 'Full-stack developer',
+  headline: 'Full-stack developer in Paris, strongest in backend and systems.',
+  focus: 'Looking for an alternance.',
+  location: 'Paris, France',
   /** TODO(younes): the final public URL, used for share links / og:url (e.g. https://younes.dev). */
   siteUrl: '',
 };
@@ -33,52 +42,68 @@ export const about = {
   place: 'Dar Younes',
   title: 'About me',
   paragraphs: [
-    "I'm Younes, a software engineer at Brandscan and a final-year student at 1337 Coding School (42 Network / UM6P, Benguerir campus).",
-    'Backend-minded, with a soft spot for infrastructure: servers, deployments, backups and keeping production alive. That is where I want to work next: DevOps, cloud and infrastructure.',
+    "I'm Younes, a full-stack developer and a student at 42 Paris. I moved here from Morocco in December 2026, after studying at 1337, the 42 Network school in Benguerir.",
+    'I am strongest in backend and systems: C and C++ are where I started, and at Brandscan I built an internal platform and ran it in production. I am now looking for an alternance (work-study contract).',
   ],
   facts: [
-    'Based in Casablanca, Morocco',
-    'Software Engineer at Brandscan, full-time and remote',
-    'Final year at 1337 (42 Network / UM6P)',
-    'Open to DevOps, cloud and infrastructure roles',
+    'Based in Paris, France',
+    'Student at 42 Paris, preparing an RNCP level 7 title',
+    'Previously Software Engineer at Brandscan',
+    'Looking for an alternance',
   ],
-  languages: ['English', 'French', 'Darija'],
+  languages: ['Arabic (Darija): native', 'French: professional (about B2)', 'English: professional'],
 };
 
 export const education = {
   title: 'How I got here',
   steps: [
-    { name: 'Baccalaureate', text: 'Physical sciences.' },
-    { name: 'Faculty of Sciences', text: 'One year.' },
-    { name: '1337 Coding School', text: 'Since 2023, because code is what I love. Common core and internship validated, now in the final year.' },
+    { name: 'Baccalaureate, 2022', text: 'Physical sciences, in Morocco.' },
+    { name: '1337 Coding School, 2023 – 2026', text: 'Benguerir, Morocco. Common core and internship validated.' },
+    { name: '42 Paris, since December 2026', text: 'Transferred from 1337. Preparing the RNCP level 7 title.' },
   ],
+};
+
+export const paris = {
+  place: '42 Paris',
+  title: '42 Paris',
+  subtitle: 'Student since December 2026 · level 15',
+  intro:
+    'I transferred from 1337 to 42 Paris in December 2026. I am preparing the RNCP level 7 title "Expert en architecture informatique" (not obtained yet).',
+  projects: [
+    {
+      id: 'cloud1',
+      name: 'Cloud-1 (in progress)',
+      text: 'Automated deployment of a containerised WordPress stack (nginx, MariaDB, phpMyAdmin) to a cloud server.',
+      tags: ['Ansible', 'Docker Compose', 'Google Cloud'],
+    },
+  ] as Item[],
 };
 
 export const school = {
   place: '1337',
   title: '1337 Coding School',
-  subtitle: '42 Network · UM6P · Benguerir campus · since 2023',
+  subtitle: '42 Network · UM6P · Benguerir, Morocco · 2023 – 2026',
   intro:
-    'I joined 1337 in 2023, after a bac in physical sciences and a year at the Faculty of Sciences, because code is what I love. Common core and internship validated, now in the final year.',
+    'Project-based, peer-evaluated learning. I validated the common core and the internship, then transferred to 42 Paris.',
   projects: [
-    { id: 'minishell', name: 'Minishell', text: 'A bash-like shell, written in C.', tags: ['C'] },
-    { id: 'philosophers', name: 'Philosophers', text: 'The dining philosophers with threads and mutexes, in C.', tags: ['C', 'threads', 'mutexes'] },
-    { id: 'ft_irc', name: 'ft_irc', text: 'An IRC server in C++98.', tags: ['C++98'] },
-    { id: 'cpp', name: 'CPP modules 00–09', text: 'Ten modules of C++.', tags: ['C++'] },
-    { id: 'netpractice', name: 'NetPractice', text: 'TCP/IP networking exercises.', tags: ['TCP/IP'] },
-    { id: 'inception', name: 'Inception', text: 'A small infrastructure built with Docker.', tags: ['Docker'] },
+    { id: 'minishell', name: 'Minishell', text: 'A Unix shell: parsing, pipes, redirections and builtins.', tags: ['C'] },
+    { id: 'philosophers', name: 'Philosophers', text: 'The dining philosophers: concurrency with threads and mutexes.', tags: ['C', 'threads', 'mutexes'] },
+    { id: 'ft_irc', name: 'ft_irc', text: 'An IRC server that handles several clients and channels.', tags: ['C++98', 'TCP sockets'] },
+    { id: 'cpp', name: 'CPP modules 00–09', text: 'Object-oriented C++, templates and the STL.', tags: ['C++'] },
+    { id: 'netpractice', name: 'NetPractice', text: 'IP addressing, subnets and routing.', tags: ['Networking'] },
+    { id: 'inception', name: 'Inception', text: 'A multi-container web infrastructure.', tags: ['Docker', 'nginx', 'MariaDB'] },
     {
       id: 'transcendence',
-      name: 'ft_transcendence · "42 Coloc"',
-      text: 'A roommate finder built as microservices.',
-      tags: ['NestJS', 'Prisma', 'PostgreSQL', 'Docker', 'OAuth2', 'FastAPI + Gemini'],
+      name: 'ft_transcendence · "42 Roommates"',
+      text: 'A roommate-finding platform for 42 students, built with microservices.',
+      tags: ['NestJS', 'PostgreSQL', 'Prisma', 'Docker Compose', 'FastAPI'],
     },
     {
       id: 'iot',
       name: 'Inception-of-Things',
-      text: 'Vagrant, K3s, K3d and Argo CD GitOps. My part was K3d + Argo CD.',
-      tags: ['Vagrant', 'K3s', 'K3d', 'Argo CD'],
-      link: { label: 'github.com/younesonj/younajja_iot_argocd', href: 'https://github.com/younesonj/younajja_iot_argocd' },
+      text: 'Lightweight Kubernetes clusters, in a team of 3. My part was K3d and Argo CD.',
+      tags: ['K3s', 'K3d', 'Argo CD', 'Vagrant'],
+      link: { label: 'My Argo CD manifests', href: 'https://github.com/younesonj/younajja_iot_argocd' },
     },
   ] as Item[],
 };
@@ -86,58 +111,67 @@ export const school = {
 export const work = {
   place: 'Brandscan',
   title: 'Software Engineer at Brandscan',
-  subtitle: 'Moroccan B2B social listening startup · full-time (remote) since September 2026',
+  subtitle: 'B2B social listening startup, Morocco · 2026',
   intro:
-    'I joined Brandscan for my end-of-studies internship, built their internal platform from scratch as the only developer, and stayed on full-time (remote) since September 2026.',
+    "I joined for my final-year internship (1 April – 31 July 2026), then worked full-time and remotely as a Software Engineer from September to December 2026. I built the company's internal platform, supervised by the CEO. It has been in production since July 2026.",
   builtTitle: 'What I built',
+  // One desk each: the office has room for six.
   built: [
-    { id: 'platform', name: 'The platform', text: 'The internal platform, from scratch, as the only developer.', tags: ['NestJS', 'Next.js', 'PostgreSQL', 'Prisma'] },
-    { id: 'chat', name: 'Real-time chat', text: 'Real-time chat for the team.', tags: ['Socket.io'] },
-    { id: 'extension', name: 'Chrome extension', text: 'A Chrome extension that captures social mentions, with AI auto-fill.', tags: ['Chrome extension', 'Gemini'] },
-    { id: 'reports', name: 'Client reports', text: 'Automated client reports with PowerPoint export.', tags: ['PowerPoint export'] },
-    { id: 'data', name: 'Data in, data out', text: 'CSV import and export, and analytics.', tags: ['CSV', 'analytics'] },
+    { id: 'mentions', name: 'Mentions', text: 'Mention management, with manual entry, bulk CSV import and export.', tags: ['CSV'] },
+    { id: 'chat', name: 'Real-time chat', text: 'An internal chat, in real time.', tags: ['Socket.io'] },
+    { id: 'extension', name: 'Chrome extension', text: 'Captures mentions and fills in the form with AI.', tags: ['Chrome extension', 'AI'] },
+    { id: 'reports', name: 'Client reports', text: 'Automated daily, weekly and monthly reports, with AI-written commentary and PPTX export. This work was previously done in Excel.', tags: ['PPTX export', 'AI'] },
+    { id: 'analytics', name: 'Analytics', text: 'An analytics module with charts.', tags: ['Analytics'] },
+    { id: 'portal', name: 'Client portal', text: "A separate portal for the company's clients.", tags: ['Client portal'] },
   ] as Item[],
-  opsTitle: 'How I run it in production, myself',
+  opsTitle: 'What I ran in production',
+  // One rack each (five). The backup well on campus shows ops[2]: keep the backups third.
   ops: [
-    { id: 'vps', name: 'Hosting', text: 'A Hetzner VPS running Docker Compose.', tags: ['Hetzner', 'Docker Compose'] },
-    { id: 'tls', name: 'Front door', text: "nginx with Let's Encrypt certificates.", tags: ['nginx', "Let's Encrypt"] },
-    { id: 'backups', name: 'Backups', text: 'Nightly PostgreSQL backups to Cloudflare R2, with a tested restore.', tags: ['PostgreSQL', 'Cloudflare R2'] },
-    { id: 'uploads', name: 'Uploads', text: 'File uploads stored on R2 behind signed URLs.', tags: ['R2', 'signed URLs'] },
-    { id: 'security', name: 'Security', text: 'Key-only SSH, ufw, and rate limiting on login routes.', tags: ['SSH keys', 'ufw', 'rate limiting'] },
+    { id: 'containers', name: 'Deployment', text: 'Containerised deployment with Docker Compose.', tags: ['Docker', 'Docker Compose'] },
+    { id: 'https', name: 'Front door', text: 'nginx, over HTTPS.', tags: ['nginx', 'HTTPS'] },
+    { id: 'backups', name: 'Backups', text: 'Automated daily database backups, checked with a restore test.', tags: ['PostgreSQL', 'restore test'] },
+    { id: 'server', name: 'Server access', text: 'A hardened server: key-only SSH and a firewall.', tags: ['SSH keys', 'firewall'] },
+    { id: 'login', name: 'Login routes', text: 'Rate limiting on login routes.', tags: ['rate limiting'] },
   ] as Item[],
-  outro: 'The analyst team uses it daily.',
+  outro: "Brandscan's analysts use the platform every day. I also trained them on it.",
 };
 
 export const projects = {
   place: 'The Lab',
   title: 'Projects',
-  intro: 'Things I built, at work, at school and at a hackathon.',
+  intro: 'Things I built at work, at school and at a hackathon.',
+  // One workbench each: the Lab has room for six.
   items: [
     {
       id: 'brandscan',
       name: 'Brandscan platform',
-      text: 'A social listening platform built from scratch as the only developer, and run in production by me. The analyst team uses it daily.',
-      tags: ['NestJS', 'Next.js', 'PostgreSQL', 'Docker Compose', 'nginx'],
+      text: "The company's internal social listening platform, in production since July 2026: mentions, analytics, automated reports, chat and a client portal.",
+      tags: ['NestJS', 'Next.js', 'TypeScript', 'PostgreSQL', 'Prisma', 'Socket.io', 'Docker', 'nginx'],
     },
     {
       id: 'iot',
       name: 'Inception-of-Things',
-      text: 'GitOps on Kubernetes with Vagrant, K3s, K3d and Argo CD. My part was K3d + Argo CD.',
-      tags: ['K3d', 'Argo CD', 'K3s', 'Vagrant'],
-      link: { label: 'See the repo on GitHub', href: 'https://github.com/younesonj/younajja_iot_argocd' },
+      text: 'Lightweight Kubernetes clusters: K3s on Vagrant VMs, then K3d on Docker. Team of 3; my part was K3d and Argo CD. A new version pushed to GitHub is deployed automatically to the cluster (GitOps).',
+      tags: ['Kubernetes (K3s, K3d)', 'Argo CD', 'Vagrant', 'Docker', 'Bash'],
+      link: { label: 'My Argo CD manifests', href: 'https://github.com/younesonj/younajja_iot_argocd' },
     },
     {
-      id: 'coloc',
-      name: '42 Coloc',
-      text: 'ft_transcendence: a roommate finder built as microservices.',
-      tags: ['NestJS', 'Prisma', 'PostgreSQL', 'Docker', 'OAuth2', 'FastAPI + Gemini'],
+      id: 'roommates',
+      name: '42 Roommates',
+      text: 'ft_transcendence: a roommate-finding platform for 42 students, built with microservices. OAuth2 login (42, Google), JWT, and an AI service that scores compatibility between roommates.',
+      tags: ['NestJS', 'PostgreSQL', 'Prisma', 'Docker Compose', 'FastAPI'],
     },
-    { id: 'inception', name: 'Inception', text: 'A Docker infrastructure, built at 1337.', tags: ['Docker'] },
-    { id: 'ft_irc', name: 'ft_irc', text: 'An IRC server in C++98.', tags: ['C++98'] },
+    {
+      id: 'cloud1',
+      name: 'Cloud-1 (in progress)',
+      text: 'Automated deployment of a containerised WordPress stack to a cloud server, at 42 Paris.',
+      tags: ['Ansible', 'Docker Compose', 'Google Cloud'],
+    },
+    { id: 'ft_irc', name: 'ft_irc', text: 'An IRC server that handles several clients and channels.', tags: ['C++98', 'TCP sockets'] },
     {
       id: 'adly',
       name: 'Adly',
-      text: 'FootTech Hackathon 2026, Technopark Casablanca. Team project: a marketplace for ads on football stadium screens across MENA.',
+      text: 'FootTech Hackathon, Casablanca, 6–7 June 2026, in a team of 4. A B2B marketplace for programmatic advertising on football screens in the MENA region.',
       tags: ['Hackathon', 'Team project'],
     },
   ] as Item[],
@@ -147,44 +181,60 @@ export const skills = {
   place: 'Hanout',
   title: 'Skills',
   intro: 'Everything in stock.',
+  // One shelf each: the shop has room for five.
   groups: [
-    { id: 'languages', name: 'Languages', items: ['C', 'C++', 'TypeScript', 'Python', 'SQL'] },
-    { id: 'backend', name: 'Backend', items: ['NestJS', 'Prisma', 'PostgreSQL', 'Socket.io', 'REST', 'JWT / OAuth2'] },
-    { id: 'frontend', name: 'Frontend', items: ['Next.js', 'React', 'Tailwind'] },
-    { id: 'infra', name: 'Infrastructure', items: ['Docker', 'Compose', 'Kubernetes (K3s / K3d)', 'Argo CD', 'Vagrant', 'nginx', "Let's Encrypt", 'Linux'] },
-    { id: 'cloud', name: 'Cloud & services', items: ['Hetzner', 'Cloudflare (DNS, R2)', 'Vercel', 'Gemini API'] },
+    { id: 'languages', name: 'Languages', items: ['TypeScript', 'JavaScript', 'C', 'C++', 'Python', 'SQL', 'Bash'] },
+    { id: 'backend', name: 'Backend', items: ['NestJS', 'Node.js', 'FastAPI', 'REST APIs', 'PostgreSQL', 'Prisma', 'Socket.io', 'OAuth2', 'JWT'] },
+    { id: 'frontend', name: 'Frontend', items: ['React', 'Next.js', 'Tailwind CSS'] },
+    { id: 'devops', name: 'DevOps', items: ['Docker', 'Docker Compose', 'nginx', 'Linux', 'Kubernetes (K3s, K3d)', 'Argo CD', 'Vagrant', 'Git'] },
+    { id: 'more', name: 'AI & learning', items: ['Integrating AI models into web applications', 'Learning now: Ansible', 'Learning now: Google Cloud'] },
   ],
 };
 
 export const contact = {
   place: 'Post office',
   title: 'Contact',
-  intro: "I'm open to DevOps, cloud and infrastructure roles. Write to me:",
+  intro: "I'm looking for an alternance. Write to me:",
   links: [
     { id: 'github', name: 'GitHub', label: 'github.com/younesonj', href: 'https://github.com/younesonj' },
-    { id: 'linkedin', name: 'LinkedIn', label: 'linkedin.com/in/younes-ounajjar', href: 'https://www.linkedin.com/in/younes-ounajjar' },
+    { id: 'linkedin', name: 'LinkedIn', label: 'linkedin.com/in/younes-ounajjar', href: 'https://www.linkedin.com/in/younes-ounajjar/' },
   ],
-  /** TODO(younes): your public email address, e.g. 'hello@example.com'. Leave '' to hide it. */
-  email: '',
+  /** Public email address. Set it to '' to hide it everywhere. */
+  email: 'younesounajjar5@gmail.com',
 };
 
 /** Order of the sections, in the resume and on the ticket. */
-export const sectionOrder: SectionId[] = ['about', 'school', 'work', 'projects', 'skills', 'contact'];
+export const sectionOrder: SectionId[] = ['about', 'paris', 'school', 'work', 'projects', 'skills', 'contact'];
 
 export const sectionNames: Record<SectionId, { place: string; label: string }> = {
   about: { place: 'Dar Younes', label: 'About' },
-  school: { place: '1337', label: 'School' },
+  paris: { place: '42 Paris', label: 'Current school' },
+  school: { place: '1337', label: 'Previous school' },
   work: { place: 'Brandscan', label: 'Work' },
   projects: { place: 'The Lab', label: 'Projects' },
   skills: { place: 'Hanout', label: 'Skills' },
   contact: { place: 'Post office', label: 'Contact' },
 };
 
+/** Small headings the resume needs around the facts. */
+export const labels = {
+  languages: 'Languages',
+  projects: 'Projects',
+  nav: 'Resume sections',
+  start: 'Start',
+  duration: 'Duration',
+  rhythm: 'Rhythm',
+};
+
+/** Everything the resume is made of, in one language. content.fr.ts exports the French one. */
+export const facts = { lang: 'en' as 'en' | 'fr', meta, about, education, paris, school, work, projects, skills, contact, sectionNames, labels };
+export type Facts = typeof facts;
+
 /* --------------------------- PART 2: GAME FLAVOUR --------------------------- */
 /* Nothing below states a fact about you. It is banter, jokes and game text.   */
 
 export const ui = {
-  titleKicker: 'Casablanca → Benguerir',
+  titleKicker: 'Casablanca → Benguerir → Paris',
   titleSub: 'A portfolio you can walk around.',
   start: 'Arrive at Benguerir',
   resume: 'Plain resume',
@@ -201,14 +251,15 @@ export const npc = {
     first: [
       'Benguerir, terminus! Everybody off. Mind the gap between Casablanca and here.',
       'Six buildings on this campus, each one a piece of Younes. Your ticket gets punched at every door.',
+      'One stop is not on this map: Paris, where he lives and studies now. Walk east to the airstrip. The plane is waiting.',
       'The plaza is straight ahead. The fountain is... well. Ask the Lab about the fountain.',
     ],
     again: ['The train waits as long as you like. That is the nice thing about a pixel train.', 'In a hurry? The plain resume is top right. No shame in it.'],
-    done: ['A full ticket! Six punches. The post office is where you write to him.', 'Safe travels back to Casablanca.'],
+    done: ['A full ticket! Seven punches, Paris included. The post office is where you write to him.', 'Safe travels, wherever you get off.'],
   },
   cat: {
     name: 'SEGFAULT',
-    first: ['Meow. I am Segfault, the campus cat. I crash wherever I want.', 'Younes lives up north-west, studies up north, works up north-east.', 'Tip: he keeps a key in ~/.ssh at home. Some doors only open with keys. I prefer windows.'],
+    first: ['Meow. I am Segfault, the campus cat. I crash wherever I want.', 'His house is north-west, his old school north, his last job north-east. These days he is in Paris. The plane is east of the plaza.', 'Tip: he keeps a key in ~/.ssh at home. Some doors only open with keys. I prefer windows.'],
     hintKey: 'The guard at Brandscan wants a key, not a password. Keys live in ~/.ssh. ~ is home. You do the maths.',
     hintFountain: 'The fountain has been in CrashLoopBackOff since this morning. The Lab has a pipeline console. I have no thumbs.',
     hintServer: 'You have the key. The server room is behind the guard at Brandscan. There is a button in there. Do not press it. (Press it.)',
@@ -249,9 +300,37 @@ export const npc = {
   postman: {
     name: 'POSTMAN',
     lines: [
-      ["Letters for Younes? Use the boxes. He's open to DevOps, cloud and infrastructure roles."],
+      ["Letters for Younes? Use the boxes. He's looking for an alternance."],
       ['GitHub on the left, LinkedIn on the right. The email box is in the middle.'],
       ['We deliver over TCP. No lost packets, only late ones.'],
+    ],
+  },
+  pilot: {
+    name: 'PILOT',
+    lines: [
+      ['Benguerir to Paris, one desert and one sea. Window seats only.'],
+      ['Tray tables up, laptops closed. Yes, that one too.'],
+    ],
+  },
+  ville: {
+    tower: ['The Eiffel Tower. Uptime: since 1889.', 'It was meant to be temporary. Every engineer knows how that goes.'],
+    metro: ['The metro. Next train in 2 minutes. It has said 2 minutes for a while.'],
+    books: ['Old books, older maps, and one C manual with coffee on it.'],
+    baker: {
+      name: 'BAKER',
+      lines: [
+        ['Bonjour! Baguettes at 7, croissants until they are gone. They are always gone.'],
+        ['The school? Cross the bridge, the big glass building. They come here at strange hours.'],
+      ],
+    },
+    pigeon: { name: 'PIGEON', lines: [['Rrrou.'], ['Rrrou. You smell of tagine. I respect that.'], ['There is a cat in Benguerir? I am staying here.']] },
+  },
+  parisStudent: {
+    name: '42 STUDENT',
+    lines: [
+      ['Welcome to Paris. Same projects, same peer reviews, much less sun.'],
+      ['Mind the cables. And the deadlines.'],
+      ['Cloud-1 is on that screen. It says "in progress". Everything here says "in progress".'],
     ],
   },
   philosophers: {
@@ -262,8 +341,8 @@ export const npc = {
     table: 'Five philosophers, five forks, one tagine. Everyone picks up the lower-numbered fork first, so nobody deadlocks and nobody starves.',
   },
   signs: {
-    well: ['THE R2 WELL', 'Bucket storage. Every night a bucket of PostgreSQL goes down the well.', 'And yes: pulling it back up has been tested.'],
-    wellName: 'R2 BUCKET',
+    well: ['THE BACKUP WELL', 'Every night a bucket of PostgreSQL goes down the well.', 'And yes: pulling it back up has been tested.'],
+    wellName: 'BACKUP WELL',
     fountainDown: ['fountain-v0   0/1   CrashLoopBackOff', 'The fountain is down. A pipe runs east to the Lab. The pipeline console is in there.'],
     fountainUp: ['fountain-v1   1/1   Running', 'Deployed by you. The plaza says thanks.'],
     sundial: {
@@ -280,7 +359,10 @@ export const npc = {
     teaAgain: ['Another glass. You are among friends.'],
     coffee: ['The coffee machine. Out of order since the last exam.'],
     radio: 'The radio. Press play in the Ticket menu, or right here.',
-    train: ['The train back to Casablanca. It leaves when you close the tab.'],
+    train: ['The train you came in on. It goes back to Casablanca, not to Paris.', 'For Paris you need the plane. The airstrip is on the east side of the campus.'],
+    plane: 'The plane to Paris. That is where Younes is now. Get on?',
+    planeHome: 'The plane back to Benguerir. Leave Paris already?',
+    planeBoard: 'by plane, airstrip east',
     button: ['A big red button. A sticker says: DO NOT PRESS.', 'Below it, in smaller letters: "rm -rf /campus".'],
     buttonConfirm: 'Press it?',
     buttonAgain: ['You pressed it once already. Everything came back. That is the whole point of backups.'],
@@ -291,15 +373,16 @@ export const npc = {
   },
   drill: {
     deleting: ['$ rm -rf /campus', 'removing plaza...', 'removing palms...', 'removing cat... (the cat objects)'],
-    gone: ['ls: /campus: No such file or directory', '', '$ ./restore.sh --from r2://campus/nightly'],
-    restoring: 'pulling last night\'s backup from the R2 well',
+    gone: ['ls: /campus: No such file or directory', '', '$ ./restore.sh --from backup://campus/nightly'],
+    restoring: 'pulling last night\'s backup from the well',
     done: ['Restore complete. Every tile is back where it was.', 'A backup you have never restored is a hope, not a backup. This one is tested.'],
   },
 };
 
 export const achievements: Record<string, { name: string; text: string }> = {
   arrived: { name: 'Terminus', text: 'Took the train to Benguerir.' },
-  tour: { name: 'Full ticket', text: 'Visited all six buildings.' },
+  flight: { name: 'Boarding pass', text: 'Flew from Benguerir to Paris.' },
+  tour: { name: 'Full ticket', text: 'Visited all six buildings, and Paris.' },
   pet: { name: 'Core petted', text: 'Petted Segfault.' },
   key: { name: 'Key-only', text: 'Found the SSH key.' },
   ratelimit: { name: '429', text: 'Got rate limited by the firewall.' },
@@ -310,9 +393,9 @@ export const achievements: Record<string, { name: string; text: string }> = {
   tea: { name: 'Atay', text: 'Poured the mint tea.' },
   konami: { name: 'Old school', text: 'Entered the Konami code.' },
   philo: { name: 'Nobody starves', text: 'Had a word with the philosophers.' },
-  night: { name: 'Night shift', text: 'Walked the campus after dark.' },
+  night: { name: 'Night shift', text: 'Went for a walk after dark.' },
   sl: { name: 'Choo choo', text: 'Typed sl. Classic.' },
-  well: { name: 'Bucket storage', text: 'Found the R2 well.' },
+  well: { name: 'Bucket storage', text: 'Found the backup well.' },
 };
 
 /** The "deploy the fountain" mini-game in the Lab. Three incidents; pick the fix. */

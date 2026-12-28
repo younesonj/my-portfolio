@@ -115,6 +115,6 @@ export function openBoard(): void {
   openModal({
     kicker: npc.signs.board,
     cls: 'board',
-    html: `<table><thead><tr><th>Time</th><th>Destination</th><th>Plat.</th><th>Status</th></tr></thead><tbody>${rows}${email}<tr><td>later</td><td>Casablanca</td><td>—</td><td>${esc(npc.signs.train[0].split('. ')[1] || '')}</td></tr></tbody></table>`,
+    html: `<table><thead><tr><th>Time</th><th>Destination</th><th>Plat.</th><th>Status</th></tr></thead><tbody>${rows}${email}<tr><td>now</td><td>Paris</td><td>—</td><td class="ok">${esc(npc.signs.planeBoard)}</td></tr></tbody></table>`,
   });
 }

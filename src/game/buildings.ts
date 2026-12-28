@@ -1,7 +1,7 @@
 /* Building exteriors, drawn once into the campus base layer. */
 import { PAL, R, TILE, arch, hash, pixelText, type G } from './gfx';
 
-export type Style = 'home' | 's1337' | 'brandscan' | 'lab' | 'hanout' | 'post';
+export type Style = 'home' | 's1337' | 'brandscan' | 'lab' | 'hanout' | 'post' | 'ecole42' | 'haussmann';
 export interface BDef { id: string; style: Style; x: number; y: number; w: number; h: number; sign: string }
 export interface Win { x: number; y: number; w: number; h: number; color: string }
 
@@ -211,6 +211,68 @@ export function drawBuilding(g: G, b: BDef): Win[] {
     archWin(g, wins, X + 14, bottom - 14, 10, 14, '#7a4a22', '#f6d9b8', '#ffd98a');
     archWin(g, wins, X + W - 14, bottom - 14, 10, 14, '#7a4a22', '#f6d9b8', '#ffd98a');
     wins.push({ x: cx - 24, y: bottom - 28, w: 48, h: 16, color: '#ffcf7a' });
+  } else if (b.style === 'ecole42') {
+    const rh = 34;
+    R(g, '#e9ecf2', X, Y + rh, W, H - rh);
+    R(g, '#22242b', X - 2, Y + 2, W + 4, rh);
+    R(g, '#343843', X + 2, Y + 5, W - 4, rh - 8);
+    plate(g, b.sign, cx, Y + 9, '#0c0c12', '#ffffff', 2);
+    for (let r = 0; r < 2; r++)
+      for (let x = X + 8; x < X + W - 18; x += 23) {
+        const y = Y + rh + 6 + r * 34, h = r ? 28 : 24;
+        if (r && Math.abs(x + 9 - cx) < 24) continue;
+        R(g, '#22242b', x - 1, y - 1, 20, h + 2);
+        R(g, '#5f86b8', x, y, 18, h);
+        R(g, '#9fc0e2', x, y, 18, 5);
+        for (let i = 0; i < 5; i++) R(g, 'rgba(255,255,255,.35)', x + 3 + i, y + 12 - i * 2, 4, 1);
+        R(g, '#22242b', x + 8, y, 1, h);
+        wins.push({ x, y, w: 18, h, color: '#ffe3a0' });
+      }
+    R(g, '#22242b', cx - 15, bottom - 32, 30, 32);
+    R(g, '#5f86b8', cx - 12, bottom - 28, 11, 28);
+    R(g, '#5f86b8', cx + 1, bottom - 28, 11, 28);
+    R(g, '#9fc0e2', cx - 12, bottom - 28, 11, 6);
+    R(g, '#9fc0e2', cx + 1, bottom - 28, 11, 6);
+    R(g, '#b9bfcc', X, bottom - 4, W / 2 - 15, 4);
+    R(g, '#b9bfcc', cx + 15, bottom - 4, W / 2 - 15, 4);
+  } else if (b.style === 'haussmann') {
+    const rh = 30;
+    R(g, '#ead9b8', X, Y + rh, W, H - rh);
+    speckle(g, '#d9c6a0', X, Y + rh, W, H - rh, 40, 31);
+    R(g, '#66758c', X, Y + 4, W, rh);
+    R(g, '#7f90a8', X + 3, Y + 4, W - 6, 3);
+    R(g, '#4c586c', X - 2, Y + rh, W + 4, 3);
+    for (const dx of [10, W - 18]) {
+      R(g, '#b98a68', X + dx, Y - 6, 9, 12);
+      R(g, PAL.terra, X + dx + 1, Y - 9, 2, 3);
+      R(g, PAL.terra, X + dx + 5, Y - 9, 2, 3);
+    }
+    const shop = b.sign ? 32 : 0;
+    for (let x = X + 9; x < X + W - 12; x += 20) {
+      R(g, '#ead9b8', x - 1, Y + 11, 12, 17);
+      R(g, '#6f86a6', x + 1, Y + 14, 8, 13);
+      wins.push({ x: x + 1, y: Y + 14, w: 8, h: 13, color: '#ffd98a' });
+      for (let y = Y + rh + 7; y + 20 < bottom - shop; y += 27) {
+        R(g, '#cdb88e', x - 1, y - 2, 12, 2);
+        R(g, '#6f86a6', x + 1, y, 8, 17);
+        R(g, PAL.white, x + 4.5, y, 1, 17);
+        R(g, '#2b2b35', x - 2, y + 12, 14, 1);
+        R(g, '#2b2b35', x - 2, y + 17, 14, 1);
+        for (let i = 0; i < 7; i++) R(g, '#2b2b35', x - 2 + i * 2, y + 13, 1, 4);
+        wins.push({ x: x + 1, y, w: 8, h: 12, color: '#ffd98a' });
+      }
+    }
+    if (shop) {
+      R(g, '#7a3d25', X + 6, bottom - 30, W - 12, 30);
+      R(g, '#f6d9b8', X + 11, bottom - 17, W - 22, 13);
+      for (let i = 0; i < (W - 30) / 9; i++) {
+        R(g, '#c98542', X + 15 + i * 9, bottom - 10, 6, 3);
+        R(g, '#e0a860', X + 15 + i * 9, bottom - 11, 5, 1);
+      }
+      wins.push({ x: X + 11, y: bottom - 17, w: W - 22, h: 13, color: '#ffcf7a' });
+      plate(g, b.sign, cx, bottom - 29, '#7a3d25', PAL.gold);
+    }
+    R(g, '#c4b08a', X, bottom - 3, W, 3);
   } else {
     const rh = 26;
     R(g, '#f2c230', X, Y + rh, W, H - rh);
