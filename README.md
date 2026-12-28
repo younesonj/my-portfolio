@@ -14,28 +14,33 @@ The design, the map and the reasoning behind every judgment call are in [DESIGN.
 
 ## Editing the content
 
-Every English word lives in **[`src/content.ts`](src/content.ts)**: part 1 is the facts (resume and
-buildings), part 2 is game flavour (NPC lines, achievements, the pipeline game, music).
-Search for `TODO(younes)` to find what is still blank.
+All text lives in **[`src/content/`](src/content)**:
 
-The French resume lives in **[`src/content.fr.ts`](src/content.fr.ts)**. It has the same shape, so
-when you change a fact in one file, change it in the other. The start date, duration and rhythm
-of the alternance are in one place for both languages: `alternance`, at the top of `content.ts`.
+| To change | Edit |
+|---|---|
+| Name, email, links, alternance dates | [`profile.ts`](src/content/profile.ts), once for both languages |
+| Resume and buildings, in English | [`en.ts`](src/content/en.ts) |
+| Resume, in French | [`fr.ts`](src/content/fr.ts) |
+| Dialogue, jokes, achievements, music | [`game-text.ts`](src/content/game-text.ts) |
+
+`en.ts` and `fr.ts` have the same shape: change a fact in one, change it in the other.
+`npm test` fails if an entry is missing from one of them. Search for `TODO(younes)` to find
+what is still blank.
 
 ## Run it
 
 ```bash
 npm install
 npm run dev        # http://localhost:5173
-npm run lint
+npm run check      # lint, tests and build: run it before every push
 npm run build      # type-checks, then writes dist/
 ```
 
-No runtime dependencies. Dev dependencies are Vite, TypeScript, ESLint and two self-hosted
+No runtime dependencies. Dev dependencies are Vite, TypeScript, ESLint, Vitest and two self-hosted
 OFL fonts (Silkscreen, VT323). All art is drawn by code at boot and all sound is synthesised
 with WebAudio, so there are no image or audio files to load.
 
-What ships (gzipped): about 4 kB of HTML with the whole resume in it, 4 kB of CSS, 47 kB of
+What ships (gzipped): about 4 kB of HTML with the whole resume in it, 4 kB of CSS, 55 kB of
 JavaScript and 26 kB of fonts. The game code is a lazy chunk; the resume never waits for it.
 
 ## Deployment
@@ -47,15 +52,26 @@ Not deployed yet. The site is fully static: `npm run build` writes everything to
 
 ```
 index.html              static shell; the resume is baked in here at build time
-public/boot.js          picks resume or game mode before first paint
 fr/index.html           the French resume page (no JavaScript)
-src/content.ts          all English text
-src/content.fr.ts       the French resume
-src/render-html.ts      content → resume HTML / section HTML / resume.txt
-src/main.ts             modes and hash routing
-src/state.ts            save file (localStorage) and achievements
-src/game/               engine: gfx, sprites, buildings, maps, cats, title, audio, input, loop
+public/boot.js          picks resume or game mode before first paint
+build/                  the Vite plugin that writes the resume into the pages
+tests/                  checks on the content and the resume (npm test)
+src/main.ts             entry point: resume or game mode, and hash routing
+src/content/            all the text, and nothing else
+  profile.ts            name, email, links, alternance: the same in every language
+  en.ts, fr.ts          the facts in English and in French
+  game-text.ts          jokes, dialogue, achievements, mini-games
+src/resume/             content → resume HTML / section HTML / resume.txt
+src/core/               shared basics: save file, achievements, HTML escaping, hooks
+src/styles/             CSS
 src/ui/                 dialogue, panels, ticket, terminal, pipeline mini-game
+src/game/game.ts        the game loop: scenes, moving between maps, setup
+src/game/config.ts      speeds, durations, time zones, weather odds
+src/game/engine/        canvas helpers, camera, input, sound, shared world state
+src/game/art/           everything that draws: people, props, buildings, Paris
+src/game/maps/          one file per place (interiors in rooms/), plus shared builders
+src/game/scenes/        title, flight, and the world you walk in
+src/game/systems/       clock, weather, lighting, movement, cats, restore drill
 ```
 
 ## Accessibility

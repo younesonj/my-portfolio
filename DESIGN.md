@@ -125,9 +125,9 @@ code, a music player with TODO slots, and the Moroccan details.
 - **Secrets never hide CV content.** The server room is behind a small quest, so everything
   in it is also in the Brandscan panel and the resume. Only toys are gated: the terminal,
   the red button.
-- **No engine.** Canvas 2D plus about 4,500 lines of TypeScript and CSS. No runtime dependencies; the
+- **No engine.** Canvas 2D plus about 5,600 lines of TypeScript and CSS. No runtime dependencies; the
   only assets are two small font files.
-- **No invented facts.** Everything about Younes comes from `src/content.ts`. NPC banter is
+- **No invented facts.** Everything about Younes comes from `src/content/`. NPC banter is
   flavour and never adds a fact about him. Anything missing is a `TODO(younes)`.
 - **No real brands in the art.** The station, train and post office are generic (cream train,
   yellow post office) rather than ONCF or Barid Al-Maghrib livery.
@@ -139,15 +139,25 @@ code, a music player with TODO slots, and the Moroccan details.
 ## Structure
 
 ```
-index.html            static shell; the resume is injected here at build time
-public/boot.js        picks resume or game mode before first paint (a file, so the page has no inline scripts)
-fr/index.html         the French resume, a page with no JavaScript
-src/content.ts        ALL English text: facts about Younes, then game flavour
-src/content.fr.ts     the same facts in French
-src/render-html.ts    content → resume / section HTML / resume.txt (either language, shared by build and runtime)
-src/main.ts           modes (resume | game), hash routing
-src/state.ts          save file (localStorage), achievements
-src/bus.ts            hooks so UI toys (terminal) can poke the world
-src/game/             gfx, sprites, buildings, maps, title scene, audio, input, game loop
-src/ui/               dialogue, panels, ticket menu, terminal, pipeline mini-game
+index.html              static shell; the resume is baked in here at build time
+fr/index.html           the French resume page (no JavaScript)
+public/boot.js          picks resume or game mode before first paint
+build/                  the Vite plugin that writes the resume into the pages
+tests/                  checks on the content and the resume (npm test)
+src/main.ts             entry point: resume or game mode, and hash routing
+src/content/            all the text, and nothing else
+  profile.ts            name, email, links, alternance: the same in every language
+  en.ts, fr.ts          the facts in English and in French
+  game-text.ts          jokes, dialogue, achievements, mini-games
+src/resume/             content → resume HTML / section HTML / resume.txt
+src/core/               shared basics: save file, achievements, HTML escaping, hooks
+src/styles/             CSS
+src/ui/                 dialogue, panels, ticket, terminal, pipeline mini-game
+src/game/game.ts        the game loop: scenes, moving between maps, setup
+src/game/config.ts      speeds, durations, time zones, weather odds
+src/game/engine/        canvas helpers, camera, input, sound, shared world state
+src/game/art/           everything that draws: people, props, buildings, Paris
+src/game/maps/          one file per place (interiors in rooms/), plus shared builders
+src/game/scenes/        title, flight, and the world you walk in
+src/game/systems/       clock, weather, lighting, movement, cats, restore drill
 ```

@@ -1,7 +1,7 @@
 /* The speech box. Lives in the DOM (not the canvas) so screen readers get every line. */
-import { sfx } from '../game/audio';
-import { world } from '../game/world';
-import { esc } from '../render-html';
+import { sfx } from '../game/engine/audio';
+import { world } from '../game/engine/world';
+import { esc } from '../core/html';
 
 export interface Card {
   kicker?: string;

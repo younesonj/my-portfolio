@@ -1,8 +1,8 @@
 /* "Deploy the fountain": the Lab mini-game. Read the log, pick the fix. */
 import { pipeline as P } from '../content';
-import { hooks } from '../bus';
-import { esc } from '../render-html';
-import { flag, setFlag, unlock } from '../state';
+import { hooks } from '../core/hooks';
+import { esc } from '../core/html';
+import { flag, setFlag, unlock } from '../core/state';
 import { openModal } from './panels';
 
 export function openPipeline(): void {

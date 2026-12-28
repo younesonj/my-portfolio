@@ -1,10 +1,10 @@
-/* The server-room terminal. A tiny fake shell over a virtual filesystem built from content.ts,
+/* The server-room terminal. A tiny fake shell over a virtual filesystem built from the content folder,
    with a few commands that really change the world outside. */
 import { about, contact, education, meta, paris, projects, school, skills, terminal as T, work, type Item } from '../content';
-import { hooks, type TimeMode, type Weather } from '../bus';
-import { resumeText } from '../render-html';
-import { flag, unlock } from '../state';
-import { world } from '../game/world';
+import { hooks, type TimeMode, type Weather } from '../core/hooks';
+import { resumeText } from '../resume/render';
+import { flag, unlock } from '../core/state';
+import { world } from '../game/engine/world';
 import { closeModal, openModal } from './panels';
 
 type Dir = { [name: string]: string | Dir };

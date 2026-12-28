@@ -5,7 +5,7 @@
      (nothing)               → title screen */
 import '@fontsource/silkscreen/latin-400.css';
 import '@fontsource/vt323/latin-400.css';
-import './style.css';
+import './styles/main.css';
 import { sectionOrder, ui, type SectionId } from './content';
 
 const root = document.documentElement;
@@ -28,7 +28,7 @@ function showResume(): void {
 async function loadGame(): Promise<Game> {
   if (game) return game;
   loading ??= (async () => {
-    const [g, audio, dialog, panels, hud] = await Promise.all([import('./game/game'), import('./game/audio'), import('./ui/dialog'), import('./ui/panels'), import('./ui/hud')]);
+    const [g, audio, dialog, panels, hud] = await Promise.all([import('./game/game'), import('./game/engine/audio'), import('./ui/dialog'), import('./ui/panels'), import('./ui/hud')]);
     dialog.initDialog();
     panels.initPanels();
     hud.initHud();
