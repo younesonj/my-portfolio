@@ -1,10 +1,11 @@
 /* Modal panels: "read this place", the ticket menu, the departures board. Built on <dialog>,
    so focus trapping and Esc come from the browser. */
-import { achievements, contact, credits, meta, music, npc, sectionNames, sectionOrder, ui, type SectionId } from '../content';
-import { currentTrack, musicPlaying, setMusic, setSound, soundOn } from '../game/audio';
-import { world } from '../game/world';
-import { esc, sectionHtml } from '../render-html';
-import { resetSave, save } from '../state';
+import { achievements, contact, credits, meta, music, npc, sectionNames, sectionOrder, ui, type AchievementId, type SectionId } from '../content';
+import { currentTrack, musicPlaying, setMusic, setSound, soundOn } from '../game/engine/audio';
+import { world } from '../game/engine/world';
+import { esc } from '../core/html';
+import { sectionHtml } from '../resume/render';
+import { resetSave, save } from '../core/state';
 
 const dlg = () => document.getElementById('modal') as HTMLDialogElement;
 let onClose: (() => void) | undefined;
@@ -65,7 +66,7 @@ export function openMenu(): void {
       return `<li class="${seen ? 'punched' : ''}"><button type="button" data-go="${id}"><span class="punch" aria-hidden="true"></span><b>${esc(sectionNames[id].place)}</b><span>${esc(sectionNames[id].label)}${seen ? ' · visited' : ''}</span></button></li>`;
     })
     .join('');
-  const ach = Object.entries(achievements)
+  const ach = (Object.entries(achievements) as [AchievementId, (typeof achievements)[AchievementId]][])
     .map(([id, a]) => (save.ach.includes(id) ? `<li class="got"><b>${esc(a.name)}</b> ${esc(a.text)}</li>` : `<li><b>???</b> locked</li>`))
     .join('');
   const tracks = music.tracks
@@ -115,6 +116,6 @@ export function openBoard(): void {
   openModal({
     kicker: npc.signs.board,
     cls: 'board',
-    html: `<table><thead><tr><th>Time</th><th>Destination</th><th>Plat.</th><th>Status</th></tr></thead><tbody>${rows}${email}<tr><td>later</td><td>Casablanca</td><td>—</td><td>${esc(npc.signs.train[0].split('. ')[1] || '')}</td></tr></tbody></table>`,
+    html: `<table><thead><tr><th>Time</th><th>Destination</th><th>Plat.</th><th>Status</th></tr></thead><tbody>${rows}${email}<tr><td>now</td><td>Paris</td><td>—</td><td class="ok">${esc(npc.signs.planeBoard)}</td></tr></tbody></table>`,
   });
 }

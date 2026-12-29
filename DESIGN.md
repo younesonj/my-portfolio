@@ -2,15 +2,15 @@
 
 ## The concept in one line
 
-**The campus is a production system, and you're the visitor who gets shell access.**
+**Walk through my story, from Benguerir to Paris.**
 
-The prototype was a map with six doors. This version keeps the walk-around-my-campus idea but
-gives it a point of view: Younes is the person who *builds the thing and then keeps it alive*.
-So the campus itself behaves like infrastructure. The fountain is a deployment that is down
-until you fix its pipeline. The cat is a pod you can scale. The backups are a literal well with
-a bucket. There is a red button that deletes the campus, and a restore that brings it back,
-because "nightly backups with a tested restore" is the most DevOps sentence in the whole CV and
-it deserved to be playable.
+The campus is where Younes learned to build things: home, school, first job, projects. Then the
+story moves: walk to the airstrip, take the plane, and land in Paris, a second outdoor map with
+its own streets, its own light and the school where he studies now.
+
+Some corners of the campus are playful nods to running software: a fountain whose pipeline is
+broken, a cat you can scale, a backup well, a red button with a tested restore. They are optional
+extras. Nobody needs them to understand who Younes is or what he is looking for.
 
 A recruiter who never plays still gets everything: the page *is* the plain resume (pre-rendered
 HTML), and the game is layered on top of it.
@@ -26,7 +26,7 @@ HTML), and the game is layered on top of it.
   automatic 1px outline; buildings, props and tiles are drawn procedurally to offscreen
   canvases at boot. Nothing is borrowed from any game.
 - **Camera.** A real scrolling world (48×40 tiles) with a follow camera at integer scale,
-  full-bleed, instead of the prototype's fixed single screen. Portrait phones get a taller view.
+  full-bleed, instead of a fixed single screen. Portrait phones get a taller view.
 - **Type.** Silkscreen (display, canvas labels) and VT323 (dialogue, terminal), both OFL and
   self-hosted. The plain resume uses the system font, because it is for reading.
 - **Sound.** Synthesised with WebAudio: footsteps, blips, a train, and one original chiptune
@@ -39,7 +39,7 @@ HTML), and the game is layered on top of it.
    ┌─────────────────────────────────────────────┐
    │  DAR YOUNES        1337            BRANDSCAN │
    │  (about)        (school)            (work)   │
-   │     │   café des   │                  │  ⊚ R2 well
+   │     │   café des   │                  │  ⊚ well│
    │     │ philosophes  │                  │      │
    │ ────┴────────  ZELLIGE PLAZA ─────────┴────  │
    │                 fountain + sundial           │
@@ -54,7 +54,8 @@ HTML), and the game is layered on top of it.
 
 You arrive at the bottom and the story reads upward: station → plaza → the three "who I am"
 buildings in the north (home, school, work) → the three "what I can do for you" buildings in
-the south (skills, projects, contact) on the way back to the train.
+the south (skills, projects, contact) on the way back to the train. East of the plaza, past the edge of
+this sketch, is the airstrip.
 
 Every building has a **real interior** you walk around in. Objects are the content: at 1337
 each iMac is a project, in the hanout each shelf is a skill category, in the server room each
@@ -63,10 +64,11 @@ one normal panel, for people who would rather read than poke furniture.
 
 | Building | Section | Inside |
 |---|---|---|
-| Dar Younes | `#about` | Riad room: photo, bookshelf (languages), journey map, mint tea, radio, and `~/.ssh` on the desk |
+| Dar Younes | `#about` | Riad room: picture, bookshelf (languages), journey map, mint tea, radio, and `~/.ssh` on the desk |
+| 42 Paris | `#paris` | In Paris, reached by plane from the airstrip, across the bridge over the Seine: the current school, Cloud-1, and a notice about the alternance |
 | 1337 | `#school` | A cluster room: eight iMacs = eight projects, whiteboard, a student in pain |
-| Brandscan | `#work` | Office: five desks = what I built. A guard and a door to the server room |
-| ↳ Server room | — | Five racks = how I run production. The terminal. The red button |
+| Brandscan | `#work` | Office: six desks = what I built. A guard and a door to the server room |
+| ↳ Server room | — | Five racks = what I ran in production. The terminal. The red button |
 | The Lab | `#projects` | Six workbenches and the deploy pipeline console |
 | Hanout | `#skills` | A corner shop: skills are stock on the shelves |
 | Post | `#contact` | Three letterboxes and a postman |
@@ -89,17 +91,17 @@ one normal panel, for people who would rather read than poke furniture.
 5. **Café des Philosophes.** Five philosophers share five forks around one tagine, running a
    real dining-philosophers simulation (ordered fork pickup, so nobody deadlocks or starves).
    The Philosophers project, running live outdoors. ✅ built
-6. **The R2 well.** Bucket storage is a well with a bucket. Every night a bucket of PostgreSQL
+6. **The backup well.** Backups are a literal well with a bucket. Every night a bucket of PostgreSQL
    goes down; yes, we tested pulling it back up. ✅ built
 7. **The log is an IRC channel.** Achievements and gossip scroll by as `#campus` messages,
    a nod to ft_irc. ✅ built
 8. **The page is a resume first.** `index.html` ships the full CV as static HTML and
-   `/resume.txt` as plain text, so `curl` works and so does a browser with JavaScript off.
+   `/resume.txt` as plain text (French: `/fr/` and `/resume.fr.txt`), so `curl` works and so does a browser with JavaScript off.
    The game is an enhancement, never a gate. ✅ built
 9. **The sundial is NTP.** Time of day follows the real clock in Casablanca; touching the
    sundial steps through dawn/day/dusk/night, and one more touch re-syncs to real time. ✅ built
 10. **The departures board is the contact page.** On the platform, GitHub and LinkedIn are
-    listed as departing trains. Email is "delayed" until the TODO is filled. ✅ built
+    listed as departing trains, next to email and the plane to Paris. ✅ built
 11. **`sl`.** Typing `sl` in the terminal runs a train across it. Of course it does. ✅ built
 12. **Night-shift courier**: a triporteur that physically carries the 03:00 backup crate from
     Brandscan to the well. ❌ cut: charming, but the well already tells that story.
@@ -115,16 +117,18 @@ code, a music player with TODO slots, and the Moroccan details.
 - **Title screen is the train.** The landing view is the train crossing the plain between
   Casablanca and Benguerir with two buttons: arrive, or plain resume. The intro is therefore
   never in the way, and the resume is one click from second zero.
+- **Paris is a place, not a room.** The move was the biggest change in the story, so it gets a
+  flight (skippable, and skipped entirely with reduced motion) and a map of its own: cobbles,
+  river and slate roofs instead of sand and tile.
 - **Interiors, not modals.** More work, but "enter a building" should mean entering it. The
   panel still exists as "Read this place".
 - **Secrets never hide CV content.** The server room is behind a small quest, so everything
   in it is also in the Brandscan panel and the resume. Only toys are gated: the terminal,
   the red button.
-- **No engine.** Canvas 2D plus about 4,500 lines of TypeScript and CSS. No runtime dependencies; the
+- **No engine.** Canvas 2D plus about 5,600 lines of TypeScript and CSS. No runtime dependencies; the
   only assets are two small font files.
-- **No invented facts.** Everything about Younes comes from `src/content.ts`. NPC banter is
-  flavour and never states a fact about him. The prototype's "10+ query endpoints" was dropped
-  because it isn't in the brief. Anything missing is a `TODO(younes)`.
+- **No invented facts.** Everything about Younes comes from `src/content/`. NPC banter is
+  flavour and never adds a fact about him. Anything missing is a `TODO(younes)`.
 - **No real brands in the art.** The station, train and post office are generic (cream train,
   yellow post office) rather than ONCF or Barid Al-Maghrib livery.
 - **Prayer calls, flags, politics:** left out. Morocco shows up as craft and daily life
@@ -135,13 +139,25 @@ code, a music player with TODO slots, and the Moroccan details.
 ## Structure
 
 ```
-index.html            static shell; the resume is injected here at build time
-public/boot.js        picks resume or game mode before first paint (keeps the CSP free of inline scripts)
-src/content.ts        ALL text: facts about Younes, then game flavour
-src/render-html.ts    content → resume / section HTML / resume.txt (shared by build and runtime)
-src/main.ts           modes (resume | game), hash routing
-src/state.ts          save file (localStorage), achievements
-src/bus.ts            hooks so UI toys (terminal) can poke the world
-src/game/             gfx, sprites, buildings, maps, title scene, audio, input, game loop
-src/ui/               dialogue, panels, ticket menu, terminal, pipeline mini-game
+index.html              static shell; the resume is baked in here at build time
+fr/index.html           the French resume page (no JavaScript)
+public/boot.js          picks resume or game mode before first paint
+build/                  the Vite plugin that writes the resume into the pages
+tests/                  checks on the content and the resume (npm test)
+src/main.ts             entry point: resume or game mode, and hash routing
+src/content/            all the text, and nothing else
+  profile.ts            name, email, links, alternance: the same in every language
+  en.ts, fr.ts          the facts in English and in French
+  game-text.ts          jokes, dialogue, achievements, mini-games
+src/resume/             content → resume HTML / section HTML / resume.txt
+src/core/               shared basics: save file, achievements, HTML escaping, hooks
+src/styles/             CSS
+src/ui/                 dialogue, panels, ticket, terminal, pipeline mini-game
+src/game/game.ts        the game loop: scenes, moving between maps, setup
+src/game/config.ts      speeds, durations, time zones, weather odds
+src/game/engine/        canvas helpers, camera, input, sound, shared world state
+src/game/art/           everything that draws: people, props, buildings, Paris
+src/game/maps/          one file per place (interiors in rooms/), plus shared builders
+src/game/scenes/        title, flight, and the world you walk in
+src/game/systems/       clock, weather, lighting, movement, cats, restore drill
 ```

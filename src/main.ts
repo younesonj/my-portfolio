@@ -1,11 +1,11 @@
 /* Entry point. The page is a plain resume by default (see index.html); this file layers the
    game on top and handles the two modes plus hash routing:
      #resume, #resume-work …  → plain resume
-     #about #school #work #projects #skills #contact → straight into that building
+     #about #paris #school #work #projects #skills #contact → straight into that building
      (nothing)               → title screen */
 import '@fontsource/silkscreen/latin-400.css';
 import '@fontsource/vt323/latin-400.css';
-import './style.css';
+import './styles/main.css';
 import { sectionOrder, ui, type SectionId } from './content';
 
 const root = document.documentElement;
@@ -28,7 +28,7 @@ function showResume(): void {
 async function loadGame(): Promise<Game> {
   if (game) return game;
   loading ??= (async () => {
-    const [g, audio, dialog, panels, hud] = await Promise.all([import('./game/game'), import('./game/audio'), import('./ui/dialog'), import('./ui/panels'), import('./ui/hud')]);
+    const [g, audio, dialog, panels, hud] = await Promise.all([import('./game/game'), import('./game/engine/audio'), import('./ui/dialog'), import('./ui/panels'), import('./ui/hud')]);
     dialog.initDialog();
     panels.initPanels();
     hud.initHud();

@@ -1,7 +1,7 @@
 /* Heads-up display: where you are, and the #campus IRC ticker. */
 import { achievements } from '../content';
-import { sfx } from '../game/audio';
-import { on } from '../state';
+import { sfx } from '../game/engine/audio';
+import { on } from '../core/state';
 
 const $ = (id: string) => document.getElementById(id)!;
 

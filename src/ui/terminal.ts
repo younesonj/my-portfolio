@@ -1,10 +1,10 @@
-/* The server-room terminal. A tiny fake shell over a virtual filesystem built from content.ts,
+/* The server-room terminal. A tiny fake shell over a virtual filesystem built from the content folder,
    with a few commands that really change the world outside. */
-import { about, contact, education, meta, projects, school, skills, terminal as T, work, type Item } from '../content';
-import { hooks, type TimeMode, type Weather } from '../bus';
-import { resumeText } from '../render-html';
-import { flag, unlock } from '../state';
-import { world } from '../game/world';
+import { about, contact, education, meta, paris, projects, school, skills, terminal as T, work, type Item } from '../content';
+import { hooks, type TimeMode, type Weather } from '../core/hooks';
+import { resumeText } from '../resume/render';
+import { flag, unlock } from '../core/state';
+import { world } from '../game/engine/world';
 import { closeModal, openModal } from './panels';
 
 type Dir = { [name: string]: string | Dir };
@@ -14,12 +14,13 @@ const dirOf = (items: Item[]): Dir => Object.fromEntries(items.map((i) => [slug(
 
 function buildFs(): Dir {
   return {
-    'about.txt': about.paragraphs.join('\n') + '\n\n' + about.facts.map((f) => '- ' + f).join('\n') + '\nLanguages: ' + about.languages.join(', ') + '\n',
+    'about.txt': about.paragraphs.join('\n') + '\n\n' + about.facts.map((f) => '- ' + f).join('\n') + '\nLanguages: ' + about.languages.join(' · ') + '\n',
     'education.txt': education.steps.map((s) => `${s.name}: ${s.text}`).join('\n') + '\n',
     'skills.txt': skills.groups.map((g) => `${g.name}: ${g.items.join(', ')}`).join('\n') + '\n',
     'contact.txt': contact.links.map((l) => `${l.name}: ${l.href}`).join('\n') + (contact.email ? `\nEmail: ${contact.email}` : '') + '\n',
     'resume.txt': resumeText(),
-    'restore.sh': '#!/bin/sh\n# pulls last night\'s dump from the R2 well and restores the campus\n# tested. that is the important word.\n',
+    'restore.sh': '#!/bin/sh\n# pulls last night\'s dump from the backup well and restores the campus\n# tested. that is the important word.\n',
+    paris: { 'now.txt': `${paris.title}\n${paris.subtitle}\n\n${paris.intro}\n`, ...dirOf(paris.projects) },
     school: dirOf(school.projects),
     work: { 'role.txt': `${work.title}\n${work.subtitle}\n\n${work.intro}\n${work.outro}\n`, built: dirOf(work.built), production: dirOf(work.ops) },
     projects: dirOf(projects.items),
@@ -216,7 +217,7 @@ export function openTerminal(): void {
       case 'curl': print(/resume/.test(arg) ? resumeText() : 'curl: try "curl resume.txt". It also works on the real site.'); return;
       case 'top': case 'htop': case 'ps': print('PID  CPU  COMMAND\n  1  0.1  campus\n 42 99.9  philosophers (thinking)\n1337  0.0  cat (asleep)'); return;
       case 'neofetch': case 'fetch':
-        print([` /\\_/\\    ${meta.name}`, `( o.o )   ${meta.role}`, ` > ^ <    ${meta.location}`, `          ${skills.groups[0].items.join(' · ')}`, `          ${skills.groups[3].items.slice(0, 5).join(' · ')}`].join('\n'));
+        print([` /\\_/\\    ${meta.name}`, `( o.o )   ${meta.role}`, ` > ^ <    ${meta.location}`, `          ${skills.groups[0].items.join(' · ')}`, `          ${skills.groups.find((g) => g.id === 'devops')!.items.slice(0, 5).join(' · ')}`].join('\n'));
         return;
       case 'git': print('On branch main. Nothing to commit, campus clean.'); return;
       default: print(`${cmd}: ${T.notFound}`);
